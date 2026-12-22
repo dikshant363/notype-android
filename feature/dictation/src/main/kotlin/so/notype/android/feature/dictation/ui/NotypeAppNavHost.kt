@@ -19,6 +19,9 @@ fun NotypeAppNavHost(
     keyboardSetupContent: @Composable (hasMicPermission: Boolean, modelInstalled: Boolean, onBack: () -> Unit) -> Unit =
         { _, _, _ -> },
     vocabularyContent: @Composable (onBack: () -> Unit) -> Unit = { _ -> },
+    modelsContent: @Composable (onBack: () -> Unit) -> Unit = { _ -> },
+    languagesContent: @Composable (selected: so.notype.android.core.common.LanguageMode, onSelect: (so.notype.android.core.common.LanguageMode) -> Unit, onOpenModels: () -> Unit, onBack: () -> Unit) -> Unit =
+        { _, _, _, _ -> },
 ) {
     val navController = rememberNavController()
     val state by controller.uiState.collectAsStateWithLifecycle()
@@ -54,6 +57,8 @@ fun NotypeAppNavHost(
                 onOpenReadiness = { navController.navigate(DictationRoute.OFFLINE_READINESS.route) },
                 onOpenKeyboardSetup = { navController.navigate(DictationRoute.KEYBOARD_SETUP.route) },
                 onOpenVocabulary = { navController.navigate(DictationRoute.VOCABULARY.route) },
+                onOpenModels = { navController.navigate(DictationRoute.MODELS.route) },
+                onOpenLanguages = { navController.navigate(DictationRoute.LANGUAGES.route) },
                 onOpenTranscriptEdit = { navController.navigate(DictationRoute.TRANSCRIPT_EDIT.route) },
                 onOpenAbout = { navController.navigate(DictationRoute.ABOUT_LICENSES.route) },
             )
@@ -67,6 +72,17 @@ fun NotypeAppNavHost(
         }
         composable(DictationRoute.VOCABULARY.route) {
             vocabularyContent { navController.popBackStack() }
+        }
+        composable(DictationRoute.MODELS.route) {
+            modelsContent { navController.popBackStack() }
+        }
+        composable(DictationRoute.LANGUAGES.route) {
+            languagesContent(
+                state.selectedLanguage,
+                controller::selectLanguage,
+                { navController.navigate(DictationRoute.MODELS.route) },
+                { navController.popBackStack() },
+            )
         }
         composable(DictationRoute.OFFLINE_READINESS.route) {
             OfflineReadinessScreen(

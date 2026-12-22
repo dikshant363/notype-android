@@ -1,10 +1,12 @@
 package so.notype.android
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -18,6 +20,8 @@ import so.notype.android.feature.dictation.AppEnvironmentInfo
 import so.notype.android.feature.dictation.DictationSessionController
 import so.notype.android.feature.dictation.ui.NotypeAppNavHost
 import so.notype.android.feature.keyboard.KeyboardSetupScreen
+import so.notype.android.feature.models.LanguagesScreen
+import so.notype.android.feature.models.ModelManagerScreen
 import so.notype.android.feature.vocabulary.InMemoryVocabularyRepository
 import so.notype.android.feature.vocabulary.VocabularyRepository
 import so.notype.android.feature.vocabulary.VocabularyScreen
@@ -89,6 +93,22 @@ class MainActivity : ComponentActivity() {
                             onBack = onBack,
                         )
                     },
+                    modelsContent = { onBack ->
+                        ModelManagerScreen(
+                            isOfflineOnlyFlavor = BuildConfig.FLAVOR == "offlineOnly",
+                            deviceRamMb = readTotalRamMb(),
+                            supportedAbis = Build.SUPPORTED_ABIS.toList(),
+                            onBack = onBack,
+                        )
+                    },
+                    languagesContent = { selected, onSelect, onOpenModels, onBack ->
+                        LanguagesScreen(
+                            selectedLanguage = selected,
+                            onSelectLanguage = onSelect,
+                            onOpenModels = onOpenModels,
+                            onBack = onBack,
+                        )
+                    },
                 )
             }
         }
@@ -110,6 +130,13 @@ class MainActivity : ComponentActivity() {
 
     private fun hasMicPermission(): Boolean =
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun readTotalRamMb(): Long {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return 0L
+        val info = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        return info.totalMem / (1024L * 1024L)
+    }
 
     private fun copyTranscriptExplicitly(text: String) {
         if (text.isEmpty()) return

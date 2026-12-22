@@ -44,6 +44,8 @@ fun DashboardScreen(
     onOpenReadiness: () -> Unit,
     onOpenKeyboardSetup: () -> Unit,
     onOpenVocabulary: () -> Unit,
+    onOpenModels: () -> Unit,
+    onOpenLanguages: () -> Unit,
     onOpenTranscriptEdit: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
@@ -116,6 +118,20 @@ fun DashboardScreen(
             }
 
             OutlinedButton(
+                onClick = onOpenModels,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Model Manager")
+            }
+
+            OutlinedButton(
+                onClick = onOpenLanguages,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Languages & Scripts")
+            }
+
+            OutlinedButton(
                 onClick = onOpenTranscriptEdit,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -126,8 +142,7 @@ fun DashboardScreen(
 
             NotypeSectionCard(title = "Upcoming Modules") {
                 Text(
-                    text = "• Model Manager (EN / HI / GU / Hinglish) — Phase 9\n" +
-                        "• Optional Local LLM (llama.cpp) — Phase 10\n" +
+                    text = "• Optional Local LLM (llama.cpp) — Phase 10\n" +
                         "• History, Search & Privacy Controls — Phase 11",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

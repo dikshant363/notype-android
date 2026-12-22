@@ -71,6 +71,8 @@ jobs:
           :feature:dictation:testDebugUnitTest
           :feature:keyboard:testDebugUnitTest
           :feature:vocabulary:testDebugUnitTest
+          :feature:models:testStandardDebugUnitTest
+          :feature:models:testOfflineOnlyDebugUnitTest
           :app:testStandardDebugUnitTest
           :app:testOfflineOnlyDebugUnitTest
 
@@ -138,7 +140,11 @@ jobs:
               exit 1
             fi
           done
-          echo "PASS: No HTTP client dependencies outside :feature:models."
+          if grep -rnE 'HttpsURLConnection|HttpURLConnection|java\.net\.URL' feature/models/src/offlineOnly core app feature/dictation feature/keyboard feature/history feature/vocabulary feature/settings 2>/dev/null; then
+            echo "::error::Forbidden network API found outside standard :feature:models"
+            exit 1
+          fi
+          echo "PASS: No HTTP client dependencies outside standard :feature:models."
 
       - name: Verify 16 KB ELF page-size alignment for 64-bit native libraries
         run: |
@@ -214,6 +220,7 @@ jobs:
             feature/dictation/build/reports/tests/**
             feature/keyboard/build/reports/tests/**
             feature/vocabulary/build/reports/tests/**
+            feature/models/build/reports/tests/**
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
           retention-days: 14
