@@ -56,7 +56,7 @@
 - [x] Archive original macOS `README.md`, `AGENTS.md`, `CONTRIBUTING.md` into `docs/reference/`.
 - [x] Produce [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), updated Android [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and honest [README.md](README.md).
 - [x] Produce [docs/reports/PHASE_2_ARCHITECTURE_REPORT.md](docs/reports/PHASE_2_ARCHITECTURE_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 3.
+- [x] **Gate:** Phase 2 committed locally (`e47368a`) and approved by user to start Phase 3 and push `feature/android-native-offline` for GitHub Actions CI.
 
 ---
 
@@ -64,14 +64,17 @@
 
 - **Prerequisites:** Phase 2 approved.
 - **Dependencies:** Phase 2.
-- **Acceptance Criteria:** Reproducible Gradle Kotlin DSL project with version catalog, Android `.gitignore`, GitHub Actions CI workflow (`ubuntu-latest`) building Debug APK & running unit tests/lint, `:core:common`, `:core:designsystem` (Material 3, light/dark, dynamic type, accessibility).
+- **Acceptance Criteria:** Reproducible Gradle Kotlin DSL project with version catalog, Android `.gitignore`, GitHub Actions CI workflow (`ubuntu-latest`) building Debug & unsigned Release APKs (`standard` + `offlineOnly`), running unit tests/lint, verifying `offlineOnly` omits `INTERNET`, `:core:common`, `:core:designsystem` (Material 3, light/dark, dynamic type, Indic system fallback).
 
-- [ ] Update `.gitignore` for Android/Gradle/APK/keystore/model caches.
-- [ ] Scaffold Gradle wrapper, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, and planned modules.
-- [ ] Configure GitHub Actions workflow for Android compilation, formatting, static analysis, unit tests, and Debug APK artifact upload (no signing keys committed).
-- [ ] Implement `:core:designsystem` (colors, typography, shapes, components, themes).
-- [ ] Verify green CI build on GitHub Actions (when push is authorized).
-- [ ] `docs/reports/PHASE_3_REPORT.md`.
+- [x] Update `.gitignore` for Android/Gradle/APK/keystore/model caches (with `/models/` anchored so `:feature:models` is tracked).
+- [x] Scaffold `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties`, and all 14 modules (`standard` and `offlineOnly` flavors).
+- [x] Configure `.github/workflows/android-ci.yml` (`ubuntu-latest`, JDK 17, Gradle 8.13) for unit tests, Android Lint, 4-variant APK builds, `offlineOnly` zero-`INTERNET` manifest check, `allowBackup="false"` check, HTTP dependency isolation check, and artifact upload.
+- [x] Implement `:core:common` (`LanguageMode` incl. `hi-en` Hinglish, `ScriptMode`, `CleanupMode`, `DeviceProfile`, `AppResult`) + unit tests.
+- [x] Implement `:core:designsystem` (`NotypeColors`, `NotypeTheme`, `NotypeSectionCard`, `NotypeStatusBadge`) and `:app` honest Foundation screen.
+- [x] Update [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) with Phase 3 dependencies.
+- [x] Verify green GitHub Actions CI run (`51091561136` on `c3e81ad`, `4m 53s` — unit tests, lint, 4 APKs, and all 3 security audits PASS).
+- [x] Produce [docs/reports/PHASE_3_REPORT.md](docs/reports/PHASE_3_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 4.
 
 ---
 
