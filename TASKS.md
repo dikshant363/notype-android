@@ -74,17 +74,19 @@
 - [x] Update [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) with Phase 3 dependencies.
 - [x] Verify green GitHub Actions CI run (`51091561136` on `c3e81ad`, `4m 53s` — unit tests, lint, 4 APKs, and all 3 security audits PASS).
 - [x] Produce [docs/reports/PHASE_3_REPORT.md](docs/reports/PHASE_3_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 4.
+- [x] **Gate:** Phase 3 report committed (`ac851b4`) and approved by user to proceed to Phase 4 and push for CI verification.
 
 ---
 
 ## Phase 4 — Audio Subsystem (`:core:audio`)
 
-- [ ] Permission checks, `AudioRecord` capture, sample-rate/channel/format validation, PCM resampling/conversion.
-- [ ] Optional VAD integration behind interface.
-- [ ] Live waveform normalization & capture timing (referencing upstream logic).
-- [ ] Deterministic resource release & unit tests with synthetic PCM fixtures.
-- [ ] `docs/reports/PHASE_4_REPORT.md`.
+- [x] Permission check, `AudioRecord` capture (`AndroidAudioRecordSource`), sample-rate fallback (`16k`/`48k`/`44.1k`), format validation, PCM16→Float32 & linear resampling (`PcmAudioProcessor`), max-duration cap.
+- [x] Optional VAD integration boundary (`VoiceActivityDetector` interface).
+- [x] Live waveform normalization (`LiveAudioLevelNormalizer`), bar-height math (`WaveformAmplitude`), and generation-guarded capture timing (`RecordingCaptureTiming`).
+- [x] Deterministic `stop()`/`release()` cleanup & JVM unit tests with synthetic PCM fixtures.
+- [x] Verify green GitHub Actions CI run (`51093388894` on `f5364a9`, `4m 45s` — `:core:audio:testDebugUnitTest`, lint, 4 APKs, and security audits PASS).
+- [x] Produce [docs/reports/PHASE_4_REPORT.md](docs/reports/PHASE_4_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 5.
 
 ---
 
