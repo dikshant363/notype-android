@@ -17,7 +17,7 @@ import java.util.Locale
 object DeterministicTextProcessor {
     // Deliberately conservative hesitation-only fillers (never removes meaningful words like "yes"/"like"/"so").
     private val conservativeFillerPattern = Regex(
-        pattern = """(?iu)(?<=^|[\s,.;:!?])(?:um+|uh+|erm+|er+|hmm+)(?=$|[\s,.;:!?])""",
+        pattern = """(?iu)(?:^|(?<=[\s,.;:!?]))(?:um+|uh+|erm+|er+|hmm+)(?:,\s*|\s+|(?=$|[.;:!?]))""",
     )
     private val multiSpacePattern = Regex("""[ \t\u00A0]+""")
     private val spaceBeforePunctuationPattern = Regex("""[ \t]+([,.;:!?।])""")

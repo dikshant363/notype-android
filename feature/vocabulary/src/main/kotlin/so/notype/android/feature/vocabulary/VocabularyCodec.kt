@@ -29,8 +29,9 @@ object VocabularyCodec {
             sb.append("    {\n")
             sb.append("      \"preferredText\": \"").append(escapeJson(entry.preferredText)).append("\",\n")
             sb.append("      \"spokenVariant\": ")
-            if (entry.spokenVariant != null) {
-                sb.append("\"").append(escapeJson(entry.spokenVariant)).append("\"")
+            val spoken = entry.spokenVariant
+            if (spoken != null) {
+                sb.append("\"").append(escapeJson(spoken)).append("\"")
             } else {
                 sb.append("null")
             }
@@ -38,8 +39,9 @@ object VocabularyCodec {
             sb.append("      \"languageCode\": \"").append(escapeJson(entry.languageCode)).append("\",\n")
             sb.append("      \"caseSensitive\": ").append(entry.caseSensitive).append(",\n")
             sb.append("      \"pronunciationHint\": ")
-            if (entry.pronunciationHint != null) {
-                sb.append("\"").append(escapeJson(entry.pronunciationHint)).append("\"")
+            val hint = entry.pronunciationHint
+            if (hint != null) {
+                sb.append("\"").append(escapeJson(hint)).append("\"")
             } else {
                 sb.append("null")
             }
