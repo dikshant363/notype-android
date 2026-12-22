@@ -68,8 +68,11 @@ jobs:
           :core:audio:testDebugUnitTest
           :core:asr:testDebugUnitTest
           :core:text:testDebugUnitTest
+          :core:security:testDebugUnitTest
+          :core:database:testDebugUnitTest
           :feature:dictation:testDebugUnitTest
           :feature:keyboard:testDebugUnitTest
+          :feature:history:testDebugUnitTest
           :feature:vocabulary:testDebugUnitTest
           :feature:models:testStandardDebugUnitTest
           :feature:models:testOfflineOnlyDebugUnitTest
@@ -217,8 +220,11 @@ jobs:
             core/audio/build/reports/tests/**
             core/asr/build/reports/tests/**
             core/text/build/reports/tests/**
+            core/security/build/reports/tests/**
+            core/database/build/reports/tests/**
             feature/dictation/build/reports/tests/**
             feature/keyboard/build/reports/tests/**
+            feature/history/build/reports/tests/**
             feature/vocabulary/build/reports/tests/**
             feature/models/build/reports/tests/**
             app/build/reports/lint-results-*.html

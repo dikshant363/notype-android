@@ -13,15 +13,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import so.notype.android.core.asr.SherpaOnnxSpeechEngine
 import so.notype.android.core.audio.AndroidAudioRecordSource
+import so.notype.android.core.database.NotypeDatabase
+import so.notype.android.core.database.NotypePreferencesStore
 import so.notype.android.core.designsystem.NotypeTheme
 import so.notype.android.feature.dictation.AppEnvironmentInfo
 import so.notype.android.feature.dictation.DictationSessionController
 import so.notype.android.feature.dictation.ui.NotypeAppNavHost
+import so.notype.android.feature.history.HistoryAndSearchScreen
 import so.notype.android.feature.keyboard.KeyboardSetupScreen
 import so.notype.android.feature.models.LanguagesScreen
 import so.notype.android.feature.models.ModelManagerScreen
+import so.notype.android.feature.settings.PrivacyScreen
+import so.notype.android.feature.settings.SettingsScreen
 import so.notype.android.feature.vocabulary.InMemoryVocabularyRepository
 import so.notype.android.feature.vocabulary.VocabularyRepository
 import so.notype.android.feature.vocabulary.VocabularyScreen
@@ -42,6 +49,8 @@ class MainActivity : ComponentActivity() {
 
         val audioSource = AndroidAudioRecordSource(applicationContext)
         val speechEngine = SherpaOnnxSpeechEngine()
+        val database = NotypeDatabase.getInstance(applicationContext)
+        val preferencesStore = NotypePreferencesStore(applicationContext)
         controller = DictationSessionController(
             audioSource = audioSource,
             speechEngine = speechEngine,
@@ -106,6 +115,48 @@ class MainActivity : ComponentActivity() {
                             selectedLanguage = selected,
                             onSelectLanguage = onSelect,
                             onOpenModels = onOpenModels,
+                            onBack = onBack,
+                        )
+                    },
+                    historyContent = { onBack ->
+                        HistoryAndSearchScreen(
+                            historyDao = database.transcriptHistoryDao(),
+                            onCopyText = ::copyTranscriptExplicitly,
+                            onBack = onBack,
+                        )
+                    },
+                    settingsContent = { onOpenPrivacy, onBack ->
+                        SettingsScreen(
+                            preferencesStore = preferencesStore,
+                            onOpenPrivacy = onOpenPrivacy,
+                            onBack = onBack,
+                        )
+                    },
+                    privacyContent = { onBack ->
+                        val scope = rememberCoroutineScope()
+                        PrivacyScreen(
+                            isOfflineOnlyFlavor = BuildConfig.FLAVOR == "offlineOnly",
+                            onDeleteAllHistory = {
+                                scope.launch {
+                                    database.transcriptHistoryDao().deleteAll()
+                                }
+                            },
+                            onDeleteAllVocabulary = {
+                                vocabularyRepository.deleteAll()
+                                scope.launch {
+                                    database.vocabularyDao().deleteAllEntries()
+                                    database.vocabularyDao().deleteCustomDictionaries()
+                                }
+                            },
+                            onResetAllData = {
+                                vocabularyRepository.deleteAll()
+                                scope.launch {
+                                    database.transcriptHistoryDao().deleteAll()
+                                    database.vocabularyDao().deleteAllEntries()
+                                    database.vocabularyDao().deleteCustomDictionaries()
+                                    preferencesStore.resetAll()
+                                }
+                            },
                             onBack = onBack,
                         )
                     },

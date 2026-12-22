@@ -46,6 +46,8 @@ fun DashboardScreen(
     onOpenVocabulary: () -> Unit,
     onOpenModels: () -> Unit,
     onOpenLanguages: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenTranscriptEdit: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
@@ -82,7 +84,7 @@ fun DashboardScreen(
                     text = if (state.modelInstalled) {
                         "Model: ${state.activeModelLabel ?: "Installed"}"
                     } else {
-                        "No speech model installed yet (Model Manager arrives in Phase 9)."
+                        "No speech model installed yet. Install a verified pack from Model Manager."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -132,6 +134,20 @@ fun DashboardScreen(
             }
 
             OutlinedButton(
+                onClick = onOpenHistory,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("History & Search")
+            }
+
+            OutlinedButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Settings & Privacy")
+            }
+
+            OutlinedButton(
                 onClick = onOpenTranscriptEdit,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -142,8 +158,8 @@ fun DashboardScreen(
 
             NotypeSectionCard(title = "Upcoming Modules") {
                 Text(
-                    text = "• Optional Local LLM (llama.cpp) — Phase 10\n" +
-                        "• History, Search & Privacy Controls — Phase 11",
+                    text = "• Expanded Testing, Benchmarks & Optimization — Phase 12\n" +
+                        "• Release Packaging & CI Hardening — Phase 13",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

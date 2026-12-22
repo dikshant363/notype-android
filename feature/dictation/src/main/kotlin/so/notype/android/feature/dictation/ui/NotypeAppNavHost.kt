@@ -22,6 +22,9 @@ fun NotypeAppNavHost(
     modelsContent: @Composable (onBack: () -> Unit) -> Unit = { _ -> },
     languagesContent: @Composable (selected: so.notype.android.core.common.LanguageMode, onSelect: (so.notype.android.core.common.LanguageMode) -> Unit, onOpenModels: () -> Unit, onBack: () -> Unit) -> Unit =
         { _, _, _, _ -> },
+    historyContent: @Composable (onBack: () -> Unit) -> Unit = { _ -> },
+    settingsContent: @Composable (onOpenPrivacy: () -> Unit, onBack: () -> Unit) -> Unit = { _, _ -> },
+    privacyContent: @Composable (onBack: () -> Unit) -> Unit = { _ -> },
 ) {
     val navController = rememberNavController()
     val state by controller.uiState.collectAsStateWithLifecycle()
@@ -59,6 +62,8 @@ fun NotypeAppNavHost(
                 onOpenVocabulary = { navController.navigate(DictationRoute.VOCABULARY.route) },
                 onOpenModels = { navController.navigate(DictationRoute.MODELS.route) },
                 onOpenLanguages = { navController.navigate(DictationRoute.LANGUAGES.route) },
+                onOpenHistory = { navController.navigate(DictationRoute.HISTORY.route) },
+                onOpenSettings = { navController.navigate(DictationRoute.SETTINGS.route) },
                 onOpenTranscriptEdit = { navController.navigate(DictationRoute.TRANSCRIPT_EDIT.route) },
                 onOpenAbout = { navController.navigate(DictationRoute.ABOUT_LICENSES.route) },
             )
@@ -83,6 +88,18 @@ fun NotypeAppNavHost(
                 { navController.navigate(DictationRoute.MODELS.route) },
                 { navController.popBackStack() },
             )
+        }
+        composable(DictationRoute.HISTORY.route) {
+            historyContent { navController.popBackStack() }
+        }
+        composable(DictationRoute.SETTINGS.route) {
+            settingsContent(
+                { navController.navigate(DictationRoute.PRIVACY.route) },
+                { navController.popBackStack() },
+            )
+        }
+        composable(DictationRoute.PRIVACY.route) {
+            privacyContent { navController.popBackStack() }
         }
         composable(DictationRoute.OFFLINE_READINESS.route) {
             OfflineReadinessScreen(

@@ -43,6 +43,9 @@ The original upstream macOS file [ThirdPartyNotices.md](ThirdPartyNotices.md) is
 | `kotlinx-coroutines` (`core`, `test`) | `1.11.0` | Apache License 2.0 | Structured concurrency |
 | JUnit 4 | `4.13.2` | Eclipse Public License 1.0 | JVM unit tests (test-only) |
 | `sherpa-onnx` | `2.0.4` (fetched in CI; SHA-256 `1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc`) | Apache License 2.0 (+ bundled ONNX Runtime MIT notice) | Primary offline ASR & Silero VAD runtime (Phase 5) |
+| AndroidX Room (`room-runtime`, `room-ktx`, `room-compiler`) | `2.8.5` | Apache License 2.0 | Local SQLite persistence (Phase 11) |
+| AndroidX DataStore Preferences | `1.3.0` | Apache License 2.0 | Local app preferences (Phase 11) |
+| Google KSP | `2.2.20-2.0.4` | Apache License 2.0 | Compile-time Room codegen (Phase 11) |
 
 ## 3. Planned Android Dependencies & Models (NOT YET BUNDLED / ADDED)
 
