@@ -138,16 +138,20 @@
 - [x] JVM unit tests (`DeterministicTextProcessorTest`, `TranscriptOutputSanitizerTest`, `VocabularyCodecAndRepositoryTest`).
 - [x] Verify green GitHub Actions CI run (`51100731438` on `f4e5b13`, `3m 3s`).
 - [x] Produce [docs/reports/PHASE_8_REPORT.md](docs/reports/PHASE_8_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 9.
+- [x] **Gate:** Phase 8 report committed (`570816a`) and approved by user to proceed to Phase 9 and push for CI verification.
 
 ---
 
 ## Phase 9 — Model Manager and Multilingual Support (`:feature:models`)
 
-- [ ] Model catalogue, compatibility checks, size/RAM estimates, license display, download progress/cancel, SHA-256 verification, atomic install, failure recovery, removal, offline readiness check.
-- [ ] Isolate network permission strictly to model acquisition component.
-- [ ] Language selection screen & integrity tests.
-- [ ] `docs/reports/PHASE_9_REPORT.md`.
+- [x] Curated EN / HI / GU / Hinglish `ModelCatalogue` (verified licenses, honest `UNKNOWN` benchmarks, fail-closed `CHECKSUM_PENDING` until hashes are pinned) & `DeviceCapabilityMatcher`.
+- [x] Zip-Slip & size-bounded `SafeArchiveExtractor`, `ModelInstallPipeline` (`>= 2.2x` storage headroom, SHA-256 verification before/after extract, atomic promote/rollback, disk-only installed check, removal).
+- [x] Flavor-isolated `ModelPackTransport` (`standard` stdlib HTTPS-only vs `offlineOnly` zero networking) + CI source audit blocking network APIs outside `standard` `:feature:models`.
+- [x] `ModelManagerScreen` & `LanguagesScreen` wired into Dashboard.
+- [x] JVM unit tests (`SafeArchiveExtractorTest`, `ModelInstallPipelineTest`, `ModelCatalogueAndMatcherTest`).
+- [x] Verify green GitHub Actions CI run (`51103247410` on `cf6a1f3`, `2m 4s`).
+- [x] Produce [docs/reports/PHASE_9_REPORT.md](docs/reports/PHASE_9_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 10.
 
 ---
 
