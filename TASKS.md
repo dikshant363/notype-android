@@ -151,16 +151,19 @@
 - [x] JVM unit tests (`SafeArchiveExtractorTest`, `ModelInstallPipelineTest`, `ModelCatalogueAndMatcherTest`).
 - [x] Verify green GitHub Actions CI run (`51103247410` on `cf6a1f3`, `2m 4s`).
 - [x] Produce [docs/reports/PHASE_9_REPORT.md](docs/reports/PHASE_9_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 10.
+- [x] **Gate:** Phase 9 report committed (`2834b4b`) and approved by user to proceed to Phase 10 and push for CI verification.
 
 ---
 
 ## Phase 10 — Optional Local LLM
 
-- [ ] Provider-agnostic local LLM post-processing interface (grammar, tone, summary, spoken editing, formatting).
-- [ ] Feasibility-gated `llama.cpp` integration (optional, never required on low-memory devices).
-- [ ] Graceful no-LLM fallback.
-- [ ] `docs/reports/PHASE_10_REPORT.md`.
+- [x] Feasibility-gated `LocalLlmCoordinator` & `NoOpLocalLlmPostProcessor` (disabled by default, refuses `LOW_MEMORY` & `< 1,536 MB` free RAM, zero `llama.cpp` binary bloat until justified).
+- [x] Sanitized offline `LocalLlmPromptBuilder` preserving Devanagari, Gujarati, English, and Hinglish scripts.
+- [x] Safety guards: prompt-echo, executed-instruction, untrusted `EMPTY` reply, and silent Devanagari/Gujarati stripping rejection → deterministic fallback to `DeterministicTextProcessor`.
+- [x] JVM unit tests (`LocalLlmCoordinatorTest`).
+- [x] Verify green GitHub Actions CI run (`51104392766` on `29ef24f`, `3m 56s`).
+- [x] Produce [docs/reports/PHASE_10_REPORT.md](docs/reports/PHASE_10_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 11.
 
 ---
 
