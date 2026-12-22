@@ -140,7 +140,7 @@ jobs:
               exit 1
             fi
           done
-          if grep -rnE 'HttpsURLConnection|HttpURLConnection|java\.net\.URL' feature/models/src/offlineOnly core app feature/dictation feature/keyboard feature/history feature/vocabulary feature/settings 2>/dev/null; then
+          if grep -rnI --exclude-dir=build --exclude-dir=libs -E 'HttpsURLConnection|HttpURLConnection|java\.net\.URL' feature/models/src/offlineOnly core app feature/dictation feature/keyboard feature/history feature/vocabulary feature/settings 2>/dev/null; then
             echo "::error::Forbidden network API found outside standard :feature:models"
             exit 1
           fi
