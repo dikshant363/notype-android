@@ -1,0 +1,167 @@
+# TASKS — NoType Android
+
+**Repository:** `https://github.com/dikshant363/notype-android`
+**Working Branch:** `feature/android-native-offline` (from `main` @ `5d6608f`)
+**Build Environment:** GitHub Actions CI (`ubuntu-latest`) — **NO local Android/JDK/SDK/NDK tool installation**
+**Status Policy:** Only tasks backed by verified repository evidence may be marked `[x]`. Do not skip phases or mark incomplete work done.
+
+---
+
+## Phase 0 — Repository Audit and Baseline
+
+- **Prerequisites:** Repository URL verified; local Mac workspace checked; strict no-local-install constraint recorded.
+- **Dependencies:** None.
+- **Acceptance Criteria:** Repo cloned without installing tools; branch `feature/android-native-offline` created; baseline Git state, file inventory, secret scan, cloud-API scan, license audit, discrepancy log, and CI build strategy documented with evidence; zero app code written.
+
+- [x] Locate existing local checkouts (none found under `$HOME` depth 3 or `$HOME/Desktop`).
+- [x] Verify GitHub repositories (`dikshant363/notype-android` exists; `dikshant363/notype` does not exist; fork is `1` ahead / `29` behind `nishant-Tiwari24/notype:main`).
+- [x] Clone `https://github.com/dikshant363/notype-android.git` into `/Users/dikshantagarwal/Desktop/NOTYPE ANDROID`.
+- [x] Create dedicated feature branch `feature/android-native-offline` from `main` (`5d6608f`).
+- [x] Audit local macOS environment read-only (no tools installed; record GitHub Actions CI build strategy).
+- [x] Run repository inventory (`155` blobs, `74` `Sources/*.swift`, `33` `Tests/*.swift`, `17M` total).
+- [x] Run secret pattern scan (`NO SECRET PATTERNS MATCHED`), cloud-API scan (`9` files), offline-engine scan (`NONE FOUND`), and Hindi/Devanagari/Gujarati scan.
+- [x] Audit root `LICENSE`, `ThirdPartyNotices.md`, and `Resources/Fonts/` license files (flagged missing OFL 1.1 entries for EB Garamond and Figtree).
+- [x] Audit `.gitignore` and existing macOS `.github/workflows/`.
+- [x] Produce [docs/reports/PHASE_0_AUDIT_REPORT.md](docs/reports/PHASE_0_AUDIT_REPORT.md) and this `TASKS.md`.
+- [ ] **Gate:** User review and approval to start Phase 1.
+
+---
+
+## Phase 1 — Reuse Research and Feasibility
+
+- **Prerequisites:** Phase 0 approved.
+- **Dependencies:** Phase 0.
+- **Acceptance Criteria:** All six research documents created with verified primary-source citations (licenses, ABIs, maintenance status, model availability for English/Hindi/Gujarati); unknown benchmarks marked unknown; primary offline ASR engine recommended with benchmark plan; no app code written.
+
+- [ ] `docs/research/REUSE_AUDIT.md` — full reuse matrix of upstream Swift files, algorithms, tests, and UI ideas (including upstream `nishant-Tiwari24/notype` notes where relevant).
+- [ ] `docs/research/ANDROID_FEASIBILITY.md` — native Android architecture, `InputMethodService` + foreground-service mic constraints, CI-only build/test feasibility.
+- [ ] `docs/research/ASR_COMPARISON.md` — `sherpa-onnx` vs `whisper.cpp` vs `Vosk` (plus optional `llama.cpp` evaluation), English/Hindi/Gujarati/code-switching, licensing, ABIs, quantization, RAM, benchmark plan.
+- [ ] `docs/research/MODEL_LICENSING.md` — verified license obligations for candidate ASR, VAD, and optional LLM models + bundled fonts.
+- [ ] `docs/research/DEVICE_COMPATIBILITY.md` — ARM64 / ARM32 / x86_64 ABI strategy, minSdk rationale, low/balanced/high memory profiles.
+- [ ] `docs/research/PRIVACY_THREAT_MODEL.md` — offline boundaries, network isolation for model downloads, data-at-rest threats, IME security, clipboard/password-field rules.
+- [ ] `docs/reports/PHASE_1_RESEARCH_REPORT.md`.
+- [ ] **Gate:** User review and approval to start Phase 2.
+
+---
+
+## Phase 2 — Requirements and Architecture
+
+- **Prerequisites:** Phase 1 approved.
+- **Dependencies:** Phase 1.
+- **Acceptance Criteria:** Module graph, `SpeechRecognitionEngine` contract, data schemas, Hindi/Gujarati script policy, repository restructuring plan (preserving Swift source as reference without blind deletion), `AGENTS.md` (Android), `ARCHITECTURE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, and misleading macOS `README.md` correction approved.
+
+- [ ] Define final Gradle module layout (`:app`, `:core:*`, `:feature:*`).
+- [ ] Define `SpeechRecognitionEngine` API contract & offline model manifest schema.
+- [ ] Define Hindi / Gujarati script & transliteration policy (superseding upstream `2e694bf` restriction).
+- [ ] Produce `ARCHITECTURE.md`, `SECURITY.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, updated Android `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, and archived macOS reference docs.
+- [ ] `docs/reports/PHASE_2_ARCHITECTURE_REPORT.md`.
+- [ ] **Gate:** User review and approval to start Phase 3.
+
+---
+
+## Phase 3 — Android Project Configuration and Design System
+
+- **Prerequisites:** Phase 2 approved.
+- **Dependencies:** Phase 2.
+- **Acceptance Criteria:** Reproducible Gradle Kotlin DSL project with version catalog, Android `.gitignore`, GitHub Actions CI workflow (`ubuntu-latest`) building Debug APK & running unit tests/lint, `:core:common`, `:core:designsystem` (Material 3, light/dark, dynamic type, accessibility).
+
+- [ ] Update `.gitignore` for Android/Gradle/APK/keystore/model caches.
+- [ ] Scaffold Gradle wrapper, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, and planned modules.
+- [ ] Configure GitHub Actions workflow for Android compilation, formatting, static analysis, unit tests, and Debug APK artifact upload (no signing keys committed).
+- [ ] Implement `:core:designsystem` (colors, typography, shapes, components, themes).
+- [ ] Verify green CI build on GitHub Actions (when push is authorized).
+- [ ] `docs/reports/PHASE_3_REPORT.md`.
+
+---
+
+## Phase 4 — Audio Subsystem (`:core:audio`)
+
+- [ ] Permission checks, `AudioRecord` capture, sample-rate/channel/format validation, PCM resampling/conversion.
+- [ ] Optional VAD integration behind interface.
+- [ ] Live waveform normalization & capture timing (referencing upstream logic).
+- [ ] Deterministic resource release & unit tests with synthetic PCM fixtures.
+- [ ] `docs/reports/PHASE_4_REPORT.md`.
+
+---
+
+## Phase 5 — Offline Speech Engine (`:core:asr`)
+
+- [ ] `SpeechRecognitionEngine` interface & capability metadata.
+- [ ] Primary selected offline engine adapter + benchmark path for alternative engine.
+- [ ] Streaming & non-streaming transcription, cancellation, error mapping, hallucination filtering.
+- [ ] Adapter tests with synthetic fixtures & invalid/corrupt model tests.
+- [ ] `docs/reports/PHASE_5_REPORT.md`.
+
+---
+
+## Phase 6 — Standalone Dictation Experience (`:feature:dictation`, `:app`)
+
+- [ ] Compose screens: Onboarding, Offline Readiness, Dashboard, Dictation, Transcript Editing, About & Licenses.
+- [ ] ViewModel state management, non-blocking inference, accessibility semantics.
+- [ ] UI / unit tests.
+- [ ] `docs/reports/PHASE_6_REPORT.md`.
+
+---
+
+## Phase 7 — Native Keyboard (`:feature:keyboard`)
+
+- [ ] Android `InputMethodService` implementation with hold-to-talk, tap-to-toggle, recording timer, audio indicator, language switcher, cleanup/exact mode toggle, Paste Again.
+- [ ] Safe `InputConnection` handling (cursor, selection replacement, multiline, password fields, unavailable connection, app switch, destruction).
+- [ ] Compliant foreground-service microphone initiation with explicit user action & permission.
+- [ ] Keyboard setup screen & behavioral tests.
+- [ ] `docs/reports/PHASE_7_REPORT.md`.
+
+---
+
+## Phase 8 — Text Processing and Vocabulary (`:core:text`, `:feature:vocabulary`)
+
+- [ ] Deterministic cleanup (punctuation, whitespace, optional filler removal, exact-wording mode, language-specific rules for English/Hindi/Gujarati).
+- [ ] Custom vocabulary (add/edit/remove, case sensitivity, language tag, pronunciation hints, project dictionaries, import/export).
+- [ ] Never invent unspoken vocabulary terms.
+- [ ] Comprehensive unit tests.
+- [ ] `docs/reports/PHASE_8_REPORT.md`.
+
+---
+
+## Phase 9 — Model Manager and Multilingual Support (`:feature:models`)
+
+- [ ] Model catalogue, compatibility checks, size/RAM estimates, license display, download progress/cancel, SHA-256 verification, atomic install, failure recovery, removal, offline readiness check.
+- [ ] Isolate network permission strictly to model acquisition component.
+- [ ] Language selection screen & integrity tests.
+- [ ] `docs/reports/PHASE_9_REPORT.md`.
+
+---
+
+## Phase 10 — Optional Local LLM
+
+- [ ] Provider-agnostic local LLM post-processing interface (grammar, tone, summary, spoken editing, formatting).
+- [ ] Feasibility-gated `llama.cpp` integration (optional, never required on low-memory devices).
+- [ ] Graceful no-LLM fallback.
+- [ ] `docs/reports/PHASE_10_REPORT.md`.
+
+---
+
+## Phase 11 — Storage, Security, and Privacy (`:core:database`, `:core:security`, `:feature:history`, `:feature:settings`)
+
+- [ ] Room schemas + migrations for history and vocabulary; DataStore preferences; Android Keystore where sensitive data applies.
+- [ ] History, Search, Settings, and Privacy screens with retention controls and full data deletion.
+- [ ] Zero transcript/audio logging, network manifest audit, security tests.
+- [ ] `docs/reports/PHASE_11_REPORT.md`.
+
+---
+
+## Phase 12 — Testing and Optimization (`docs/testing/`)
+
+- [ ] Expand unit, audio, ASR, text, vocabulary, model-integrity, DB migration, keyboard, UI instrumentation, security, and offline behavior tests.
+- [ ] Reproducible licensed benchmark corpus plan (EN / HI / GU / mixed / noisy / silence / commands / long dictation / interruptions / corrupt model / low memory).
+- [ ] Headless CI emulator verification plan (clearly labeled as emulator-only, not physical device).
+- [ ] `docs/reports/PHASE_12_REPORT.md`.
+
+---
+
+## Phase 13 — CI and Release Preparation (`docs/release/`)
+
+- [ ] Full GitHub Actions CI: formatting, static analysis, unit tests, compile, dependency vulnerability scan, license check, Debug & unsigned Release APK artifacts.
+- [ ] Release checklist, changelog, verified `THIRD_PARTY_NOTICES.md`, no committed signing credentials.
+- [ ] No Play Store deploy, GitHub Release publish, or merge without explicit user approval.
+- [ ] `docs/reports/PHASE_13_REPORT.md`.
