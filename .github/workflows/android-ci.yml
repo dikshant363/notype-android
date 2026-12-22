@@ -67,8 +67,10 @@ jobs:
           :core:common:test
           :core:audio:testDebugUnitTest
           :core:asr:testDebugUnitTest
+          :core:text:testDebugUnitTest
           :feature:dictation:testDebugUnitTest
           :feature:keyboard:testDebugUnitTest
+          :feature:vocabulary:testDebugUnitTest
           :app:testStandardDebugUnitTest
           :app:testOfflineOnlyDebugUnitTest
 
@@ -208,8 +210,10 @@ jobs:
             core/common/build/reports/tests/**
             core/audio/build/reports/tests/**
             core/asr/build/reports/tests/**
+            core/text/build/reports/tests/**
             feature/dictation/build/reports/tests/**
             feature/keyboard/build/reports/tests/**
+            feature/vocabulary/build/reports/tests/**
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
           retention-days: 14

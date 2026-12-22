@@ -22,6 +22,9 @@ import so.notype.android.core.audio.CaptureError
 import so.notype.android.core.audio.CaptureState
 import so.notype.android.core.common.CleanupMode
 import so.notype.android.core.common.LanguageMode
+import so.notype.android.core.text.DeterministicTextProcessor
+import so.notype.android.core.text.TextCleanupOptions
+import so.notype.android.core.text.VocabularyEntry
 
 /**
  * Coordinates standalone offline dictation across [AudioCaptureSource] and
@@ -39,6 +42,7 @@ class DictationSessionController(
     dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     initialModelInstalled: Boolean = false,
     initialModelLabel: String? = null,
+    private val vocabularyProvider: () -> List<VocabularyEntry> = { emptyList() },
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val pcmLock = Any()
@@ -219,10 +223,20 @@ class DictationSessionController(
                 val result = speechEngine.transcribe(pcm, options)
                 result.fold(
                     onSuccess = { transcription ->
+                        val cleaned = DeterministicTextProcessor.process(
+                            rawTranscript = transcription.rawText,
+                            options = TextCleanupOptions(
+                                languageMode = snapshot.selectedLanguage,
+                                scriptMode = snapshot.selectedScript,
+                                cleanupMode = snapshot.cleanupMode,
+                                removeFillers = snapshot.cleanupMode == CleanupMode.CLEANUP,
+                            ),
+                            vocabulary = vocabularyProvider(),
+                        )
                         _uiState.update {
                             it.copy(
                                 phase = RecordingPhase.Idle,
-                                transcript = transcription.rawText,
+                                transcript = cleaned.cleanedText,
                                 lastDetectedLanguage = transcription.detectedLanguage,
                                 lastInferenceMs = transcription.inferenceMs,
                             )

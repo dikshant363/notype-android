@@ -11,6 +11,7 @@ enum class DictationRoute(val route: String) {
     DICTATION("dictation"),
     TRANSCRIPT_EDIT("transcript_edit"),
     KEYBOARD_SETUP("keyboard_setup"),
+    VOCABULARY("vocabulary"),
     ABOUT_LICENSES("about_licenses"),
 }
 

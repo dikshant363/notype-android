@@ -18,9 +18,13 @@ import so.notype.android.feature.dictation.AppEnvironmentInfo
 import so.notype.android.feature.dictation.DictationSessionController
 import so.notype.android.feature.dictation.ui.NotypeAppNavHost
 import so.notype.android.feature.keyboard.KeyboardSetupScreen
+import so.notype.android.feature.vocabulary.InMemoryVocabularyRepository
+import so.notype.android.feature.vocabulary.VocabularyRepository
+import so.notype.android.feature.vocabulary.VocabularyScreen
 
 class MainActivity : ComponentActivity() {
     private lateinit var controller: DictationSessionController
+    private val vocabularyRepository: VocabularyRepository = InMemoryVocabularyRepository()
 
     private val micPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -39,6 +43,7 @@ class MainActivity : ComponentActivity() {
             speechEngine = speechEngine,
             initialModelInstalled = false,
             initialModelLabel = null,
+            vocabularyProvider = { vocabularyRepository.state.value.activeEntries },
         )
         controller.updatePermissionGranted(hasMicPermission())
 
@@ -74,6 +79,13 @@ class MainActivity : ComponentActivity() {
                                     micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 }
                             },
+                            onBack = onBack,
+                        )
+                    },
+                    vocabularyContent = { onBack ->
+                        VocabularyScreen(
+                            repository = vocabularyRepository,
+                            onExportJson = ::copyTranscriptExplicitly,
                             onBack = onBack,
                         )
                     },
