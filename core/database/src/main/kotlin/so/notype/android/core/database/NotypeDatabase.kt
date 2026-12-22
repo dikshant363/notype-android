@@ -14,7 +14,7 @@ import androidx.room.migration.Migration
         InstalledModelEntity::class,
     ],
     version = NotypeDatabase.SCHEMA_VERSION,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class NotypeDatabase : RoomDatabase() {
     abstract fun transcriptHistoryDao(): TranscriptHistoryDao

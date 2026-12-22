@@ -227,6 +227,8 @@ jobs:
             feature/history/build/reports/tests/**
             feature/vocabulary/build/reports/tests/**
             feature/models/build/reports/tests/**
+            app/build/reports/tests/**
+            core/database/schemas/**
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
           retention-days: 14
