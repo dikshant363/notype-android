@@ -182,10 +182,12 @@
 
 ## Phase 12 — Testing and Optimization (`docs/testing/`)
 
-- [ ] Expand unit, audio, ASR, text, vocabulary, model-integrity, DB migration, keyboard, UI instrumentation, security, and offline behavior tests.
-- [ ] Reproducible licensed benchmark corpus plan (EN / HI / GU / mixed / noisy / silence / commands / long dictation / interruptions / corrupt model / low memory).
-- [ ] Headless CI emulator verification plan (clearly labeled as emulator-only, not physical device).
-- [ ] `docs/reports/PHASE_12_REPORT.md`.
+- [x] Expanded JVM unit tests with synthetic fixtures (`DatabaseSchemaContractTest`, `PcmEdgeCaseTest`, `MultilingualEdgeCaseTest`, `BuildFlavorOfflineContractTest`).
+- [x] Enabled Room `exportSchema = true` with KSP `room.schemaLocation` and CI upload of `core/database/schemas/**` and `app/build/reports/tests/**`.
+- [x] Created [docs/testing/TEST_STRATEGY.md](docs/testing/TEST_STRATEGY.md), [docs/testing/BENCHMARK_CORPUS.md](docs/testing/BENCHMARK_CORPUS.md) (unmeasured values honestly marked `UNKNOWN`), [docs/testing/EMULATOR_VERIFICATION_PLAN.md](docs/testing/EMULATOR_VERIFICATION_PLAN.md) (emulator-only scope), and [docs/testing/ROOM_MIGRATION_PLAN.md](docs/testing/ROOM_MIGRATION_PLAN.md).
+- [x] Verify green GitHub Actions CI run (`51108877242` on `336d12d`, `3m 4s` — all unit tests, lint, 4 APKs, security audits, 24/24 16 KB ELF `.so` checks, 104 report/schema files uploaded PASS).
+- [x] Produce [docs/reports/PHASE_12_REPORT.md](docs/reports/PHASE_12_REPORT.md).
+- [x] **Gate:** Phase 12 report committed and approved by user to proceed to Phase 13 and push for CI verification. (Note: emulator instrumentation, Room runtime migration tests, and real ASR WER/CER/RTF/RAM benchmarks remain `NOT RUN` / `UNKNOWN` by design.)
 
 ---
 
