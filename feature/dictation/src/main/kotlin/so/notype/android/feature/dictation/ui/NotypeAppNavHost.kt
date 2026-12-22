@@ -1,0 +1,94 @@
+package so.notype.android.feature.dictation.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import so.notype.android.feature.dictation.AppEnvironmentInfo
+import so.notype.android.feature.dictation.DictationRoute
+import so.notype.android.feature.dictation.DictationSessionController
+
+@Composable
+fun NotypeAppNavHost(
+    controller: DictationSessionController,
+    env: AppEnvironmentInfo,
+    onRequestMicPermission: () -> Unit,
+    onCopyTranscript: (String) -> Unit,
+) {
+    val navController = rememberNavController()
+    val state by controller.uiState.collectAsStateWithLifecycle()
+
+    val startDestination = if (state.onboardingCompleted) {
+        DictationRoute.DASHBOARD.route
+    } else {
+        DictationRoute.ONBOARDING.route
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+    ) {
+        composable(DictationRoute.ONBOARDING.route) {
+            OnboardingScreen(
+                state = state,
+                env = env,
+                onSelectLanguage = controller::selectLanguage,
+                onContinue = {
+                    controller.completeOnboarding()
+                    navController.navigate(DictationRoute.DASHBOARD.route) {
+                        popUpTo(DictationRoute.ONBOARDING.route) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(DictationRoute.DASHBOARD.route) {
+            DashboardScreen(
+                state = state,
+                env = env,
+                onOpenDictation = { navController.navigate(DictationRoute.DICTATION.route) },
+                onOpenReadiness = { navController.navigate(DictationRoute.OFFLINE_READINESS.route) },
+                onOpenTranscriptEdit = { navController.navigate(DictationRoute.TRANSCRIPT_EDIT.route) },
+                onOpenAbout = { navController.navigate(DictationRoute.ABOUT_LICENSES.route) },
+            )
+        }
+        composable(DictationRoute.OFFLINE_READINESS.route) {
+            OfflineReadinessScreen(
+                state = state,
+                env = env,
+                onRequestMicPermission = onRequestMicPermission,
+                onOpenDictation = { navController.navigate(DictationRoute.DICTATION.route) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DictationRoute.DICTATION.route) {
+            DictationScreen(
+                state = state,
+                onSelectLanguage = controller::selectLanguage,
+                onToggleCleanupMode = controller::toggleCleanupMode,
+                onStartOrStopClick = controller::onStartOrStopClicked,
+                onCancelClick = controller::cancelRecording,
+                onRequestMicPermission = onRequestMicPermission,
+                onOpenTranscriptEdit = { navController.navigate(DictationRoute.TRANSCRIPT_EDIT.route) },
+                onOpenReadiness = { navController.navigate(DictationRoute.OFFLINE_READINESS.route) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DictationRoute.TRANSCRIPT_EDIT.route) {
+            TranscriptEditScreen(
+                state = state,
+                onUpdateTranscript = controller::updateTranscript,
+                onCopyTranscript = onCopyTranscript,
+                onClearTranscript = controller::clearTranscript,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DictationRoute.ABOUT_LICENSES.route) {
+            AboutLicensesScreen(
+                env = env,
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}

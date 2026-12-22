@@ -1,98 +1,93 @@
 package so.notype.android
 
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import so.notype.android.core.common.LanguageMode
-import so.notype.android.core.designsystem.NotypeSectionCard
-import so.notype.android.core.designsystem.NotypeStatusBadge
+import androidx.activity.result.contract.ActivityResultContracts
+import so.notype.android.core.asr.SherpaOnnxSpeechEngine
+import so.notype.android.core.audio.AndroidAudioRecordSource
 import so.notype.android.core.designsystem.NotypeTheme
+import so.notype.android.feature.dictation.AppEnvironmentInfo
+import so.notype.android.feature.dictation.DictationSessionController
+import so.notype.android.feature.dictation.ui.NotypeAppNavHost
 
 class MainActivity : ComponentActivity() {
+    private lateinit var controller: DictationSessionController
+
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        controller.updatePermissionGranted(granted)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val audioSource = AndroidAudioRecordSource(applicationContext)
+        val speechEngine = SherpaOnnxSpeechEngine()
+        controller = DictationSessionController(
+            audioSource = audioSource,
+            speechEngine = speechEngine,
+            initialModelInstalled = false,
+            initialModelLabel = null,
+        )
+        controller.updatePermissionGranted(hasMicPermission())
+
+        val env = AppEnvironmentInfo(
+            appVersionName = BuildConfig.VERSION_NAME,
+            flavorName = BuildConfig.FLAVOR,
+            isOfflineOnlyFlavor = BuildConfig.FLAVOR == "offlineOnly",
+            modelInstalled = false,
+            activeModelLabel = null,
+        )
+
         setContent {
             NotypeTheme {
-                FoundationScreen(flavor = BuildConfig.FLAVOR)
+                NotypeAppNavHost(
+                    controller = controller,
+                    env = env,
+                    onRequestMicPermission = {
+                        if (hasMicPermission()) {
+                            controller.updatePermissionGranted(true)
+                        } else {
+                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                    onCopyTranscript = ::copyTranscriptExplicitly,
+                )
             }
         }
     }
-}
 
-@Composable
-private fun FoundationScreen(flavor: String) {
-    val isOfflineOnly = flavor == "offlineOnly"
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = "NoType Android",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NotypeStatusBadge(label = if (isOfflineOnly) "Offline-Only Flavor" else "Standard Flavor")
-                NotypeStatusBadge(label = "Phase 3 Scaffold")
-            }
-
-            NotypeSectionCard(title = "Offline Status") {
-                Text(
-                    text = "Speech recognition engine and downloadable model packs are not yet integrated. " +
-                        "No audio is recorded and no cloud service is used.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            NotypeSectionCard(title = "Planned Language Modes") {
-                LanguageMode.entries.forEach { mode ->
-                    Text(
-                        text = "${mode.displayName} (${mode.code}) — default script: ${mode.defaultScript.displayName}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
-            NotypeSectionCard(title = "Privacy Boundary") {
-                Text(
-                    text = if (isOfflineOnly) {
-                        "This build omits the INTERNET permission completely. Models will be imported locally."
-                    } else {
-                        "Network access is reserved strictly for user-triggered offline model downloads (Phase 9). " +
-                            "Audio and transcripts never leave this device."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    override fun onResume() {
+        super.onResume()
+        if (::controller.isInitialized) {
+            controller.updatePermissionGranted(hasMicPermission())
         }
+    }
+
+    override fun onDestroy() {
+        if (::controller.isInitialized) {
+            controller.release()
+        }
+        super.onDestroy()
+    }
+
+    private fun hasMicPermission(): Boolean =
+        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun copyTranscriptExplicitly(text: String) {
+        if (text.isEmpty()) return
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        clipboard.setPrimaryClip(ClipData.newPlainText("NoType Transcript", text))
+        Toast.makeText(this, "Copied to clipboard", Toast.LENGTH_SHORT).show()
     }
 }

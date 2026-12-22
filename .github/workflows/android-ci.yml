@@ -67,6 +67,7 @@ jobs:
           :core:common:test
           :core:audio:testDebugUnitTest
           :core:asr:testDebugUnitTest
+          :feature:dictation:testDebugUnitTest
           :app:testStandardDebugUnitTest
           :app:testOfflineOnlyDebugUnitTest
 
@@ -195,6 +196,7 @@ jobs:
             core/common/build/reports/tests/**
             core/audio/build/reports/tests/**
             core/asr/build/reports/tests/**
+            feature/dictation/build/reports/tests/**
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
           retention-days: 14
