@@ -259,20 +259,6 @@ class DictationSessionController(
                     },
                     onFailure = { failure ->
                         val message = formatAsrFailure(failure)
-                        if (cleaned.cleanedText.isNotBlank()) {
-                            onTranscriptCompleted?.invoke(
-                                TranscriptSavedEvent(
-                                    rawTranscript = transcription.rawText,
-                                    finalTranscript = cleaned.cleanedText,
-                                    languageMode = snapshot.selectedLanguage.code,
-                                    scriptMode = snapshot.selectedScript.name,
-                                    cleanupMode = snapshot.cleanupMode.name,
-                                    modelId = transcription.modelId,
-                                    engineId = transcription.engineId,
-                                    durationMs = transcription.durationMs,
-                                ),
-                            )
-                        }
                         _uiState.update { it.copy(phase = RecordingPhase.Error(message)) }
                     },
                 )
