@@ -100,16 +100,19 @@
 - [x] Automated **16 KB ELF page-size alignment check** in CI — **20/20 64-bit `.so` files PASS (`p_align=16384`)**.
 - [x] Verify green GitHub Actions CI run (`51095477874` on `2d94b04`, `3m 39s`).
 - [x] Produce [docs/reports/PHASE_5_REPORT.md](docs/reports/PHASE_5_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 6.
+- [x] **Gate:** Phase 5 report committed (`d4f4559`) and approved by user to proceed to Phase 6 and push for CI verification.
 
 ---
 
 ## Phase 6 — Standalone Dictation Experience (`:feature:dictation`, `:app`)
 
-- [ ] Compose screens: Onboarding, Offline Readiness, Dashboard, Dictation, Transcript Editing, About & Licenses.
-- [ ] ViewModel state management, non-blocking inference, accessibility semantics.
-- [ ] UI / unit tests.
-- [ ] `docs/reports/PHASE_6_REPORT.md`.
+- [x] Compose screens: `Onboarding`, `Offline Readiness`, `Dashboard`, `Dictation`, `Transcript Editor`, `About & Licenses` (honest offline statuses, Devanagari/Gujarati/Hinglish system fallback, zero fake transcripts).
+- [x] `DictationSessionController` wired to `AudioCaptureSource` + `SpeechRecognitionEngine`, Navigation Compose host, `MainActivity` wiring with explicit permission launcher & explicit clipboard copy.
+- [x] Accessible `WaveformIndicator`, `heading()`/`liveRegion` semantics, dynamic type, light/dark Material 3 theme.
+- [x] JVM unit tests (`DictationSessionControllerTest` — 6 tests with explicit test-only fakes).
+- [x] Verify green GitHub Actions CI run (`51097063246` on `8df6c9a`, `3m 10s` — tests, lint, 4 APKs, security audits, 20/20 16 KB ELF PASS).
+- [x] Produce [docs/reports/PHASE_6_REPORT.md](docs/reports/PHASE_6_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 7.
 
 ---
 
