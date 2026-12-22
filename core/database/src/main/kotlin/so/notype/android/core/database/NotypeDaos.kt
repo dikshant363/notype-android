@@ -39,6 +39,9 @@ interface VocabularyDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDictionary(dictionary: DictionaryEntity)
 
+    @Query("SELECT * FROM vocabulary_entries ORDER BY createdAtEpochMs ASC")
+    fun observeAllEntries(): Flow<List<VocabularyEntryEntity>>
+
     @Query("SELECT * FROM vocabulary_entries WHERE dictionaryId = :dictionaryId ORDER BY createdAtEpochMs ASC")
     fun observeEntries(dictionaryId: String): Flow<List<VocabularyEntryEntity>>
 
@@ -47,6 +50,9 @@ interface VocabularyDao {
 
     @Query("DELETE FROM vocabulary_entries WHERE id = :id")
     suspend fun deleteEntry(id: String)
+
+    @Query("DELETE FROM vocabulary_entries WHERE dictionaryId = :dictionaryId")
+    suspend fun deleteEntriesForDictionary(dictionaryId: String)
 
     @Query("DELETE FROM vocabulary_entries")
     suspend fun deleteAllEntries()

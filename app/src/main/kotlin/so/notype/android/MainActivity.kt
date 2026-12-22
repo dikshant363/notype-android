@@ -14,11 +14,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import so.notype.android.core.asr.SherpaOnnxSpeechEngine
 import so.notype.android.core.audio.AndroidAudioRecordSource
 import so.notype.android.core.database.NotypeDatabase
 import so.notype.android.core.database.NotypePreferencesStore
+import so.notype.android.core.database.TranscriptHistoryEntity
 import so.notype.android.core.designsystem.NotypeTheme
 import so.notype.android.feature.dictation.AppEnvironmentInfo
 import so.notype.android.feature.dictation.DictationSessionController
@@ -29,13 +35,15 @@ import so.notype.android.feature.models.LanguagesScreen
 import so.notype.android.feature.models.ModelManagerScreen
 import so.notype.android.feature.settings.PrivacyScreen
 import so.notype.android.feature.settings.SettingsScreen
-import so.notype.android.feature.vocabulary.InMemoryVocabularyRepository
+import so.notype.android.feature.vocabulary.RoomVocabularyRepository
 import so.notype.android.feature.vocabulary.VocabularyRepository
 import so.notype.android.feature.vocabulary.VocabularyScreen
+import java.util.UUID
 
 class MainActivity : ComponentActivity() {
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var controller: DictationSessionController
-    private val vocabularyRepository: VocabularyRepository = InMemoryVocabularyRepository()
+    private lateinit var vocabularyRepository: VocabularyRepository
 
     private val micPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -51,12 +59,38 @@ class MainActivity : ComponentActivity() {
         val speechEngine = SherpaOnnxSpeechEngine()
         val database = NotypeDatabase.getInstance(applicationContext)
         val preferencesStore = NotypePreferencesStore(applicationContext)
+        vocabularyRepository = RoomVocabularyRepository(database.vocabularyDao(), activityScope)
         controller = DictationSessionController(
             audioSource = audioSource,
             speechEngine = speechEngine,
             initialModelInstalled = false,
             initialModelLabel = null,
             vocabularyProvider = { vocabularyRepository.state.value.activeEntries },
+            onTranscriptCompleted = { saved ->
+                activityScope.launch {
+                    val policy = preferencesStore.preferences.first().retentionPolicy
+                    if (!policy.savesHistory) return@launch
+                    val now = System.currentTimeMillis()
+                    database.transcriptHistoryDao().upsert(
+                        TranscriptHistoryEntity(
+                            id = UUID.randomUUID().toString(),
+                            createdAtEpochMs = now,
+                            rawTranscript = saved.rawTranscript,
+                            finalTranscript = saved.finalTranscript,
+                            languageMode = saved.languageMode,
+                            scriptMode = saved.scriptMode,
+                            cleanupMode = saved.cleanupMode,
+                            modelId = saved.modelId,
+                            engineId = saved.engineId,
+                            durationMs = saved.durationMs,
+                            status = "COMPLETED",
+                        ),
+                    )
+                    policy.pruneCutoffEpochMs(now)?.let { cutoff ->
+                        database.transcriptHistoryDao().deleteOlderThan(cutoff)
+                    }
+                }
+            },
         )
         controller.updatePermissionGranted(hasMicPermission())
 
@@ -143,17 +177,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onDeleteAllVocabulary = {
                                 vocabularyRepository.deleteAll()
-                                scope.launch {
-                                    database.vocabularyDao().deleteAllEntries()
-                                    database.vocabularyDao().deleteCustomDictionaries()
-                                }
                             },
                             onResetAllData = {
                                 vocabularyRepository.deleteAll()
                                 scope.launch {
                                     database.transcriptHistoryDao().deleteAll()
-                                    database.vocabularyDao().deleteAllEntries()
-                                    database.vocabularyDao().deleteCustomDictionaries()
                                     preferencesStore.resetAll()
                                 }
                             },
@@ -176,6 +204,7 @@ class MainActivity : ComponentActivity() {
         if (::controller.isInitialized) {
             controller.release()
         }
+        activityScope.cancel()
         super.onDestroy()
     }
 

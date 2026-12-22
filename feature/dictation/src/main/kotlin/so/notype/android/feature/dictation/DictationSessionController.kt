@@ -43,6 +43,7 @@ class DictationSessionController(
     initialModelInstalled: Boolean = false,
     initialModelLabel: String? = null,
     private val vocabularyProvider: () -> List<VocabularyEntry> = { emptyList() },
+    private val onTranscriptCompleted: ((TranscriptSavedEvent) -> Unit)? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val pcmLock = Any()
@@ -233,6 +234,20 @@ class DictationSessionController(
                             ),
                             vocabulary = vocabularyProvider(),
                         )
+                        if (cleaned.cleanedText.isNotBlank()) {
+                            onTranscriptCompleted?.invoke(
+                                TranscriptSavedEvent(
+                                    rawTranscript = transcription.rawText,
+                                    finalTranscript = cleaned.cleanedText,
+                                    languageMode = snapshot.selectedLanguage.code,
+                                    scriptMode = snapshot.selectedScript.name,
+                                    cleanupMode = snapshot.cleanupMode.name,
+                                    modelId = transcription.modelId,
+                                    engineId = transcription.engineId,
+                                    durationMs = transcription.durationMs,
+                                ),
+                            )
+                        }
                         _uiState.update {
                             it.copy(
                                 phase = RecordingPhase.Idle,
@@ -244,6 +259,20 @@ class DictationSessionController(
                     },
                     onFailure = { failure ->
                         val message = formatAsrFailure(failure)
+                        if (cleaned.cleanedText.isNotBlank()) {
+                            onTranscriptCompleted?.invoke(
+                                TranscriptSavedEvent(
+                                    rawTranscript = transcription.rawText,
+                                    finalTranscript = cleaned.cleanedText,
+                                    languageMode = snapshot.selectedLanguage.code,
+                                    scriptMode = snapshot.selectedScript.name,
+                                    cleanupMode = snapshot.cleanupMode.name,
+                                    modelId = transcription.modelId,
+                                    engineId = transcription.engineId,
+                                    durationMs = transcription.durationMs,
+                                ),
+                            )
+                        }
                         _uiState.update { it.copy(phase = RecordingPhase.Error(message)) }
                     },
                 )
@@ -330,3 +359,14 @@ class DictationSessionController(
         }
     }
 }
+
+data class TranscriptSavedEvent(
+    val rawTranscript: String,
+    val finalTranscript: String,
+    val languageMode: String,
+    val scriptMode: String,
+    val cleanupMode: String,
+    val modelId: String,
+    val engineId: String,
+    val durationMs: Long,
+)
