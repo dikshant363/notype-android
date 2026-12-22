@@ -23,7 +23,7 @@
 - [x] Audit root `LICENSE`, `ThirdPartyNotices.md`, and `Resources/Fonts/` license files (flagged missing OFL 1.1 entries for EB Garamond and Figtree).
 - [x] Audit `.gitignore` and existing macOS `.github/workflows/`.
 - [x] Produce [docs/reports/PHASE_0_AUDIT_REPORT.md](docs/reports/PHASE_0_AUDIT_REPORT.md) and this `TASKS.md`.
-- [ ] **Gate:** User review and approval to start Phase 1.
+- [x] **Gate:** Phase 0 committed locally (`e894e53`) and approved by user to start Phase 1.
 
 ---
 
@@ -33,13 +33,13 @@
 - **Dependencies:** Phase 0.
 - **Acceptance Criteria:** All six research documents created with verified primary-source citations (licenses, ABIs, maintenance status, model availability for English/Hindi/Gujarati); unknown benchmarks marked unknown; primary offline ASR engine recommended with benchmark plan; no app code written.
 
-- [ ] `docs/research/REUSE_AUDIT.md` — full reuse matrix of upstream Swift files, algorithms, tests, and UI ideas (including upstream `nishant-Tiwari24/notype` notes where relevant).
-- [ ] `docs/research/ANDROID_FEASIBILITY.md` — native Android architecture, `InputMethodService` + foreground-service mic constraints, CI-only build/test feasibility.
-- [ ] `docs/research/ASR_COMPARISON.md` — `sherpa-onnx` vs `whisper.cpp` vs `Vosk` (plus optional `llama.cpp` evaluation), English/Hindi/Gujarati/code-switching, licensing, ABIs, quantization, RAM, benchmark plan.
-- [ ] `docs/research/MODEL_LICENSING.md` — verified license obligations for candidate ASR, VAD, and optional LLM models + bundled fonts.
-- [ ] `docs/research/DEVICE_COMPATIBILITY.md` — ARM64 / ARM32 / x86_64 ABI strategy, minSdk rationale, low/balanced/high memory profiles.
-- [ ] `docs/research/PRIVACY_THREAT_MODEL.md` — offline boundaries, network isolation for model downloads, data-at-rest threats, IME security, clipboard/password-field rules.
-- [ ] `docs/reports/PHASE_1_RESEARCH_REPORT.md`.
+- [x] `docs/research/REUSE_AUDIT.md` — full reuse matrix of upstream Swift files, algorithms, tests, and UI ideas (plus open-source Android voice keyboard ecosystem).
+- [x] `docs/research/ANDROID_FEASIBILITY.md` — native Android architecture, `InputMethodService` + foreground-service mic constraints, 16 KB page size, CI-only build/test feasibility.
+- [x] `docs/research/ASR_COMPARISON.md` — `sherpa-onnx` vs `whisper.cpp` vs `Vosk` (plus optional `llama.cpp` evaluation), English/Hindi/Gujarati/code-switching, licensing, ABIs, quantization, RAM, benchmark plan.
+- [x] `docs/research/MODEL_LICENSING.md` — verified license obligations for candidate ASR, VAD, and optional LLM models + bundled fonts.
+- [x] `docs/research/DEVICE_COMPATIBILITY.md` — ARM64 / ARM32 / x86_64 ABI strategy, minSdk rationale, 16 KB page-size alignment, low/balanced/high memory profiles.
+- [x] `docs/research/PRIVACY_THREAT_MODEL.md` — offline boundaries, network isolation for model downloads, data-at-rest threats, IME security, clipboard/password-field rules.
+- [x] `docs/reports/PHASE_1_RESEARCH_REPORT.md`.
 - [ ] **Gate:** User review and approval to start Phase 2.
 
 ---
