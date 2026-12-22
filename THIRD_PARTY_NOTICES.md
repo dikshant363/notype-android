@@ -33,7 +33,17 @@ The original upstream macOS file [ThirdPartyNotices.md](ThirdPartyNotices.md) is
 
 ---
 
-## 2. Planned Android Dependencies & Models (NOT YET BUNDLED / ADDED)
+## 2. Added Android Build Dependencies (Phase 3)
+
+| Dependency | Version | License | Role |
+|---|---|---|---|
+| AndroidX (`core-ktx`, `activity-compose`, `lifecycle-*`, `navigation-compose`) | See [gradle/libs.versions.toml](gradle/libs.versions.toml) | Apache License 2.0 | Core Android & Compose UI |
+| Jetpack Compose BOM (`ui`, `foundation`, `material3`) | `2025.12.00` | Apache License 2.0 | Declarative UI & Material 3 |
+| Kotlin stdlib & Compose Compiler plugin | `2.2.20` | Apache License 2.0 | Primary language & compiler |
+| `kotlinx-coroutines` (`core`, `test`) | `1.11.0` | Apache License 2.0 | Structured concurrency |
+| JUnit 4 | `4.13.2` | Eclipse Public License 1.0 | JVM unit tests (test-only) |
+
+## 3. Planned Android Dependencies & Models (NOT YET BUNDLED / ADDED)
 
 The entries below are planned for Phases 3–10. Exact versions, transitive dependency licenses (e.g., AndroidX, Compose, Room, DataStore, Coroutines, ONNX Runtime, Kotlin stdlib), and pinned model checksums will be verified and appended **as each dependency is actually added**.
 
@@ -49,7 +59,7 @@ The entries below are planned for Phases 3–10. Exact versions, transitive depe
 
 ---
 
-## 3. Explicitly Excluded Projects (Do NOT Copy Code)
+## 4. Explicitly Excluded Projects (Do NOT Copy Code)
 
 - **Sayboard** (`GPL-3.0-only`) — copyleft incompatible with MIT licensing.
 - **FUTO Keyboard / Voice Input** (`FUTO Source First`) — non-OSI license restricting commercial use.

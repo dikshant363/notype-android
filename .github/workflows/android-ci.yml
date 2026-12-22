@@ -1,0 +1,125 @@
+name: Android CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    name: Build, Test, Audit & Package APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Run unit tests
+        run: >
+          gradle --no-daemon
+          :core:common:test
+          :app:testStandardDebugUnitTest
+          :app:testOfflineOnlyDebugUnitTest
+
+      - name: Run Android Lint
+        run: >
+          gradle --no-daemon
+          :app:lintStandardDebug
+          :app:lintOfflineOnlyDebug
+
+      - name: Assemble Debug and unsigned Release APKs (both flavors)
+        run: >
+          gradle --no-daemon
+          :app:assembleStandardDebug
+          :app:assembleOfflineOnlyDebug
+          :app:assembleStandardRelease
+          :app:assembleOfflineOnlyRelease
+
+      - name: Verify offlineOnly merged manifests contain NO INTERNET permission
+        run: |
+          set -euo pipefail
+          FOUND=0
+          for manifest in $(find app/build/intermediates/merged_manifest -path '*offlineOnly*' -name 'AndroidManifest.xml'); do
+            FOUND=1
+            echo "Checking $manifest"
+            if grep -q 'android.permission.INTERNET' "$manifest"; then
+              echo "::error::offlineOnly manifest unexpectedly declares INTERNET permission: $manifest"
+              exit 1
+            fi
+          done
+          if [ "$FOUND" -eq 0 ]; then
+            echo "::error::No offlineOnly merged AndroidManifest.xml found"
+            exit 1
+          fi
+          echo "PASS: offlineOnly manifests omit INTERNET permission."
+
+      - name: Verify no backup enabled in merged manifests
+        run: |
+          set -euo pipefail
+          for manifest in $(find app/build/intermediates/merged_manifest -name 'AndroidManifest.xml'); do
+            echo "Checking allowBackup in $manifest"
+            if ! grep -q 'android:allowBackup="false"' "$manifest"; then
+              echo "::error::Manifest missing android:allowBackup=false: $manifest"
+              exit 1
+            fi
+          done
+          echo "PASS: android:allowBackup=false verified."
+
+      - name: Verify no HTTP client dependencies outside :feature:models
+        run: |
+          set -euo pipefail
+          for file in $(find core app feature -name 'build.gradle.kts' ! -path 'feature/models/*'); do
+            if grep -iE 'okhttp|retrofit|ktor-client|volley' "$file"; then
+              echo "::error::Forbidden HTTP dependency found in $file"
+              exit 1
+            fi
+          done
+          echo "PASS: No HTTP client dependencies outside :feature:models."
+
+      - name: Collect APK artifacts
+        run: |
+          mkdir -p artifacts/apk
+          find app/build/outputs/apk -name '*.apk' -exec cp {} artifacts/apk/ \;
+          ls -lh artifacts/apk/
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: notype-android-apks-${{ github.sha }}
+          path: artifacts/apk/*.apk
+          retention-days: 14
+
+      - name: Upload unit test & lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notype-android-reports-${{ github.sha }}
+          path: |
+            core/common/build/reports/tests/**
+            app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
+          retention-days: 14

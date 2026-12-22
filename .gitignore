@@ -1,6 +1,47 @@
+# Preserved macOS build artifacts
 build/
 .DS_Store
 *.swp
 .env
 .build
 website/Notype.dmg
+
+# Android & Gradle build outputs
+.gradle/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+artifacts/
+.cxx/
+.externalNativeBuild/
+
+# Local machine & IDE configuration
+local.properties
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Signing keys & secrets (NEVER commit)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+
+# Offline model caches & real recordings/transcripts (NEVER commit)
+models/
+*.onnx
+*.bin
+*.gguf
+*.tar.bz2
+*.wav
+*.pcm
+*.m4a
+*.ogg
+*.flac
