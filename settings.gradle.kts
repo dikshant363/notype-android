@@ -17,6 +17,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        flatDir {
+            dirs(rootDir.resolve("core/asr/libs"))
+        }
     }
 }
 

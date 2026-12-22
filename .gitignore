@@ -36,6 +36,7 @@ signing.properties
 
 # Offline model caches & real recordings/transcripts (NEVER commit)
 /models/
+*.aar
 *.onnx
 *.bin
 *.gguf

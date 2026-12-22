@@ -38,11 +38,35 @@ jobs:
         with:
           gradle-version: "8.13"
 
+      - name: Cache sherpa-onnx AAR
+        uses: actions/cache@v4
+        with:
+          path: core/asr/libs/sherpa-onnx-2.0.4.aar
+          key: sherpa-onnx-aar-2.0.4-1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc
+
+      - name: Fetch and SHA-256 verify sherpa-onnx v2.0.4 AAR
+        run: |
+          set -euo pipefail
+          mkdir -p core/asr/libs
+          AAR="core/asr/libs/sherpa-onnx-2.0.4.aar"
+          EXPECTED="1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc"
+          if [ ! -f "$AAR" ]; then
+            curl -fsSL -o "$AAR" \
+              "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar"
+          fi
+          ACTUAL="$(sha256sum "$AAR" | awk '{print $1}')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::sherpa-onnx AAR SHA-256 mismatch: expected=$EXPECTED actual=$ACTUAL"
+            exit 1
+          fi
+          echo "PASS: sherpa-onnx-2.0.4.aar SHA-256 verified."
+
       - name: Run unit tests
         run: >
           gradle --no-daemon
           :core:common:test
           :core:audio:testDebugUnitTest
+          :core:asr:testDebugUnitTest
           :app:testStandardDebugUnitTest
           :app:testOfflineOnlyDebugUnitTest
 
@@ -101,6 +125,54 @@ jobs:
           done
           echo "PASS: No HTTP client dependencies outside :feature:models."
 
+      - name: Verify 16 KB ELF page-size alignment for 64-bit native libraries
+        run: |
+          python3 - <<'PY'
+          import struct, sys, zipfile
+          from pathlib import Path
+
+          apks = sorted(Path("app/build/outputs/apk").rglob("*-debug.apk"))
+          if not apks:
+              print("::error::No debug APKs found for 16 KB alignment check")
+              sys.exit(1)
+
+          failures = []
+          checked = 0
+          for apk in apks:
+              with zipfile.ZipFile(apk) as zf:
+                  for name in sorted(zf.namelist()):
+                      if not (name.endswith(".so") and (name.startswith("lib/arm64-v8a/") or name.startswith("lib/x86_64/"))):
+                          continue
+                      data = zf.read(name)
+                      if data[:4] != b"\x7fELF" or data[4] != 2:
+                          failures.append(f"{apk.name}:{name}: not ELF64")
+                          continue
+                      endian = "<" if data[5] == 1 else ">"
+                      e_phoff = struct.unpack_from(endian + "Q", data, 32)[0]
+                      e_phentsize, e_phnum = struct.unpack_from(endian + "HH", data, 54)
+                      min_align = None
+                      for i in range(e_phnum):
+                          off = e_phoff + i * e_phentsize
+                          p_type = struct.unpack_from(endian + "I", data, off)[0]
+                          if p_type == 1:  # PT_LOAD
+                              p_align = struct.unpack_from(endian + "Q", data, off + 48)[0]
+                              min_align = p_align if min_align is None else min(min_align, p_align)
+                      checked += 1
+                      status = "OK" if (min_align is not None and min_align >= 16384) else "FAIL"
+                      print(f"[{status}] {apk.name}: {name} PT_LOAD min p_align={min_align}")
+                      if status != "OK":
+                          failures.append(f"{apk.name}:{name}: p_align={min_align} < 16384")
+
+          if checked == 0:
+              print("::error::Expected 64-bit native .so libraries in debug APKs, found 0")
+              sys.exit(1)
+          if failures:
+              for f in failures:
+                  print(f"::error::{f}")
+              sys.exit(1)
+          print(f"PASS: All {checked} 64-bit native .so libraries meet 16 KB ELF alignment.")
+          PY
+
       - name: Collect APK artifacts
         run: |
           mkdir -p artifacts/apk
@@ -122,6 +194,7 @@ jobs:
           path: |
             core/common/build/reports/tests/**
             core/audio/build/reports/tests/**
+            core/asr/build/reports/tests/**
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
           retention-days: 14

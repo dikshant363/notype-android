@@ -20,7 +20,11 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":core:common"))
-    implementation(libs.kotlinx.coroutines.core)
+    api(project(":core:common"))
+    api(project(":core:audio"))
+    api(libs.kotlinx.coroutines.core)
+    // Prebuilt sherpa-onnx v2.0.4 AAR fetched & SHA-256 verified by GitHub Actions CI (kept out of Git).
+    implementation(group = "", name = "sherpa-onnx-2.0.4", ext = "aar")
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

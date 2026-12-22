@@ -42,6 +42,7 @@ The original upstream macOS file [ThirdPartyNotices.md](ThirdPartyNotices.md) is
 | Kotlin stdlib & Compose Compiler plugin | `2.2.20` | Apache License 2.0 | Primary language & compiler |
 | `kotlinx-coroutines` (`core`, `test`) | `1.11.0` | Apache License 2.0 | Structured concurrency |
 | JUnit 4 | `4.13.2` | Eclipse Public License 1.0 | JVM unit tests (test-only) |
+| `sherpa-onnx` | `2.0.4` (fetched in CI; SHA-256 `1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc`) | Apache License 2.0 (+ bundled ONNX Runtime MIT notice) | Primary offline ASR & Silero VAD runtime (Phase 5) |
 
 ## 3. Planned Android Dependencies & Models (NOT YET BUNDLED / ADDED)
 
