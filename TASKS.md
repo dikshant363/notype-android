@@ -163,16 +163,20 @@
 - [x] JVM unit tests (`LocalLlmCoordinatorTest`).
 - [x] Verify green GitHub Actions CI run (`51104392766` on `29ef24f`, `3m 56s`).
 - [x] Produce [docs/reports/PHASE_10_REPORT.md](docs/reports/PHASE_10_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 11.
+- [x] **Gate:** Phase 10 report committed (`f15f16b`) and approved by user to proceed to Phase 11 and push for CI verification.
 
 ---
 
 ## Phase 11 — Storage, Security, and Privacy (`:core:database`, `:core:security`, `:feature:history`, `:feature:settings`)
 
-- [ ] Room schemas + migrations for history and vocabulary; DataStore preferences; Android Keystore where sensitive data applies.
-- [ ] History, Search, Settings, and Privacy screens with retention controls and full data deletion.
-- [ ] Zero transcript/audio logging, network manifest audit, security tests.
-- [ ] `docs/reports/PHASE_11_REPORT.md`.
+- [x] Room `2.8.5` + KSP `2.2.20-2.0.4` entities/DAOs/singleton (`TranscriptHistoryEntity`, `DictionaryEntity`, `VocabularyEntryEntity`, `InstalledModelEntity`, `MIGRATIONS` hook, `RetentionPolicy`), DataStore Preferences `1.3.0` (`NotypePreferencesStore`), and `THIRD_PARTY_NOTICES.md` updates.
+- [x] Android Keystore AES-256-GCM helper (`KeystoreCrypto`) and structural `ContentRedactor`.
+- [x] `PipelineHistoryRetry` safety rule (ported from upstream MIT), `HistoryAndSearchScreen`, `SettingsScreen`, and `PrivacyScreen` (Delete All History, Delete All Vocabulary, Reset All App Data) wired into navigation and `MainActivity`.
+- [x] Zero transcript/audio logging audit, `offlineOnly` zero-`INTERNET`, `allowBackup="false"`, and HTTP/network isolation audits PASS in CI.
+- [x] JVM unit tests (`ContentRedactorTest`, `RetentionPolicyTest`, `PipelineHistoryRetryTest`) wired into CI.
+- [x] Verify green GitHub Actions CI run (`51106991163` on `b4392f3`, `5m 37s` — all tests, lint, 4 APKs, security audits, and **24/24 16 KB ELF `.so` checks** PASS).
+- [x] Produce [docs/reports/PHASE_11_REPORT.md](docs/reports/PHASE_11_REPORT.md).
+- [x] **Gate:** Phase 11 report committed and approved by user to proceed to Phase 12 and push for CI verification. (Note: live dictation auto-save to Room, Room-backed `VocabularyRepository` swap, and runtime migration tests remain tracked as follow-up items.)
 
 ---
 
