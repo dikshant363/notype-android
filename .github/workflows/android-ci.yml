@@ -42,6 +42,7 @@ jobs:
         run: >
           gradle --no-daemon
           :core:common:test
+          :core:audio:testDebugUnitTest
           :app:testStandardDebugUnitTest
           :app:testOfflineOnlyDebugUnitTest
 
@@ -120,6 +121,7 @@ jobs:
           name: notype-android-reports-${{ github.sha }}
           path: |
             core/common/build/reports/tests/**
+            core/audio/build/reports/tests/**
             app/build/reports/lint-results-*.html
           if-no-files-found: ignore
           retention-days: 14
