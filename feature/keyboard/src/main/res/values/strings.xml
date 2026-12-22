@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">NoType Voice Keyboard</string>
+    <string name="ime_subtype_en">English (Offline Voice)</string>
+    <string name="ime_subtype_hi">Hindi / Hinglish (Offline Voice)</string>
+    <string name="ime_subtype_gu">Gujarati (Offline Voice)</string>
+</resources>

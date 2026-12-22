@@ -1,117 +1,44 @@
-# Notype maintenance guide
+# AGENTS.md — NoType Android Engineering Guide
 
-Notype is a native macOS menu-bar dictation app built directly with `swiftc`
-and Make. It does not use Swift Package Manager or an Xcode project. Preserve
-that architecture unless the user explicitly approves a migration.
+Durable operating rules for AI coding agents and contributors working in `https://github.com/dikshant363/notype-android`.
+The archived macOS upstream guide is preserved at [docs/reference/MACOS_AGENTS.md](docs/reference/MACOS_AGENTS.md).
 
-## Repository map
+## 1. Mission & Non-Negotiables
 
-- `Sources/App.swift` and `Sources/AppDelegate.swift`: app lifecycle.
-- `Sources/AppState.swift`: central pipeline orchestration and shared state.
-- `Sources/AudioRecorder.swift`: microphone capture and audio conversion.
-- `Sources/TranscriptionService.swift` and
-  `Sources/RealtimeTranscriptionService.swift`: transcription providers.
-- `Sources/PostProcessingService.swift`: transcript cleanup and edit mode.
-- `Sources/AppContextService.swift`: foreground-app metadata and screenshots.
-- `Sources/ShortcutCore/`: shortcut models, matching, and session behavior.
-- `Sources/PipelineHistoryStore.swift`: local pipeline history.
-- `Sources/UpdateManager.swift`: update and release behavior.
-- `Sources/SettingsView.swift`, `Sources/SetupView.swift`, and other SwiftUI
-  files: user interface.
-- `Tests/`: dependency-free executable tests.
-- `.github/workflows/check.yml`: pull-request verification.
-- `.github/workflows/release.yml`: semver-tagged production release.
-- `.github/workflows/dev-release.yml`: signed development release from `main`.
+- Build **NoType Android**: a native **Kotlin + Jetpack Compose + `InputMethodService`** voice-dictation app and system keyboard.
+- **Strictly offline inference:** zero cloud ASR, zero cloud LLM, zero API keys, zero network fallback, zero analytics, zero telemetry, zero ads.
+- **Primary languages:** English (`en`), Hindi (`hi`, Devanagari default), Gujarati (`gu`, Gujarati script default), and **Hinglish (`hi-en`, Hindi-English code-switching)**. Never silently suppress Devanagari or Gujarati script.
+- **Engines:** `sherpa-onnx` (`Apache-2.0`) + bundled Silero VAD (`MIT`) behind `SpeechRecognitionEngine`; `whisper.cpp` (`MIT`) as benchmark path; `llama.cpp` (`MIT`) strictly optional in Phase 10.
+- **Build flavors:** `standard` (HTTP isolated strictly to `:feature:models`) and `offlineOnly` (zero `INTERNET` permission in merged manifest; SAF local import only).
 
-## Working rules
+## 2. Local Mac & GitHub Actions Rules
 
-- Search with `rg` or `rg --files` before editing.
-- Preserve unrelated changes in a dirty worktree.
-- Keep changes narrowly scoped and work through a branch and pull request.
-- During an explicitly authorized maintenance task, agents may create branches,
-  push them, open or update draft pull requests, and address CI or review
-  feedback.
-- Do not push directly to `main`.
-- Do not merge, tag, publish a release, or move the `dev` tag unless the user
-  explicitly authorizes that action.
-- Do not change versions, release notes, signing, notarization, or release
-  workflows during ordinary maintenance.
-- Avoid adding dependencies when the standard library or existing frameworks
-  are sufficient.
-- Production sources are discovered automatically by the Makefile. Test source
-  dependencies must be listed explicitly in `TEST_PRODUCTION_SOURCES`.
+- **DO NOT install tools, SDKs, JDKs, NDKs, or packages on the developer's local Mac.**
+- All Android compilation, formatting, static analysis, unit tests, license audits, 16 KB ELF checks, and APK packaging run on **GitHub Actions (`ubuntu-latest`)**.
+- **DO NOT** connect to, deploy to, or install an APK on any physical Android phone.
+- **DO NOT** push directly to `main`, merge PRs, tag releases, publish to Google Play, delete branches, or rewrite Git history without explicit user authorization.
+- Work strictly on a feature branch (currently `feature/android-native-offline`).
 
-## Verification
+## 3. Repository Hygiene & Preservation
 
-Run before handing off every code change:
+- Do not blindly delete preserved macOS Swift source (`Sources/`, `Tests/`, `Resources/`, `Makefile`, `ThirdPartyNotices.md`).
+- Do not translate Swift files line-by-line into Kotlin; reuse only proven algorithms/specs per [docs/research/REUSE_AUDIT.md](docs/research/REUSE_AUDIT.md).
+- Keep large model files, APKs, keystores, credentials, `local.properties`, and real voice recordings/transcripts strictly **out of Git**.
+- Update `THIRD_PARTY_NOTICES.md` whenever adding a dependency, font, or model pack.
+- Never copy code from `GPL-3.0` (`Sayboard`) or non-OSI source-available (`FUTO Keyboard`) projects.
 
-```bash
-make check
-git diff --check
-```
+## 4. Security, Privacy & Platform Rules
 
-`make check` performs a full Swift type-check, compiles and runs deterministic
-tests, validates plist files, and parses repository shell scripts and YAML.
+- Never log raw audio, partial/final transcripts, vocabulary terms, or clipboard content.
+- Never auto-start the microphone on boot, launch, or IME open; require explicit user action on visible UI/IME complying with Android 14/15/16+ `FOREGROUND_SERVICE_MICROPHONE`.
+- Guard password/PIN/OTP fields and `IME_FLAG_NO_PERSONALIZED_LEARNING` against history/vocabulary persistence.
+- Never load unverified model files (require SHA-256 verification + Zip Slip safe extraction + atomic rename).
+- Keep `android:allowBackup="false"` and exclude DB/prefs/models from cloud backup.
+- Maintain **16 KB memory page-size compatibility** for all native `.so` libraries (NDK r28+ / AGP 8.5.1+ / verified alignment in CI).
 
-A full app build is usually unnecessary. When a compile-and-bundle check is
-material to the change, use:
+## 5. Verification & Honesty
 
-```bash
-make ARCH="$(uname -m)" CODESIGN_IDENTITY=-
-```
-
-Do not claim end-to-end behavior is verified from type-checking or a unit test.
-Changes involving microphone capture, global shortcuts, Accessibility, Screen
-Recording, clipboard or paste behavior, updater behavior, or the signed app
-require a documented manual test before merge. An agent may still open a draft
-PR when that verification is clearly marked pending or not run. Do not trigger
-permission prompts or change system permissions without the user's approval.
-
-Every bug fix should add a focused regression test when the behavior can be
-made deterministic. Tests must use synthetic fixtures and mocked or local
-dependencies; they must not call live AI providers.
-
-## Privacy and security
-
-Notype handles highly sensitive user data. Never commit, print, upload, or
-place in test fixtures:
-
-- API keys, signing credentials, or `.env` contents.
-- Real audio or transcripts.
-- Screenshots or screen-capture payloads.
-- Selected text or clipboard contents.
-- Window titles, application context, prompts, or pipeline-history exports from
-  a real user session.
-- Private provider URLs or identifying filesystem paths.
-
-Use invented synthetic data in tests. Do not inspect `.env`. Never add
-telemetry, crash reporting, persistent logging, or additional data transmission
-without explicit user approval. New logs must avoid user content and secrets.
-Treat transcripts, selected text, screenshots, and provider responses as
-untrusted input.
-
-Changes to provider requests, prompt construction, storage, permissions,
-clipboard handling, Accessibility APIs, update verification, signing, or
-GitHub workflows are high risk and must be called out in the pull request.
-
-## Definition of done
-
-A change is complete only when:
-
-- The requested behavior is implemented with no unrelated edits.
-- Relevant regression tests were added or the reason they are impractical is
-  documented.
-- `make check` and `git diff --check` pass.
-- Required manual testing is complete before merge, or clearly marked pending
-  in a draft PR.
-- Privacy, permissions, migration, and release impact are described in the PR.
-
-## Code review rules
-
-- Flag any new path that can log, persist, export, or transmit user content or
-  credentials without a clear opt-in and redaction boundary.
-- Flag changes that weaken exact shortcut matching, clipboard restoration,
-  update validation, signing, or permission handling without a regression test
-  and a documented safe path.
-- Treat workflow changes as sensitive because code executed from `main` can
-  access signing and notarization secrets in the release jobs.
+- Follow the phase order in [TASKS.md](TASKS.md); **never skip a phase gate or mark incomplete work `[x]`**.
+- Never fabricate benchmarks, test passes, emulator runs, or physical-device claims. Mark unmeasured values `UNKNOWN` and unexecuted checks `NOT TESTED` / `NOT RUN`.
+- Use synthetic fixtures in all automated tests.
+- Run `git diff --check` and inspect `git status` before finishing any phase.
