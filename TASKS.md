@@ -112,17 +112,20 @@
 - [x] JVM unit tests (`DictationSessionControllerTest` — 6 tests with explicit test-only fakes).
 - [x] Verify green GitHub Actions CI run (`51097063246` on `8df6c9a`, `3m 10s` — tests, lint, 4 APKs, security audits, 20/20 16 KB ELF PASS).
 - [x] Produce [docs/reports/PHASE_6_REPORT.md](docs/reports/PHASE_6_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 7.
+- [x] **Gate:** Phase 6 report committed (`ae13f38`) and approved by user to proceed to Phase 7 and push for CI verification.
 
 ---
 
 ## Phase 7 — Native Keyboard (`:feature:keyboard`)
 
-- [ ] Android `InputMethodService` implementation with hold-to-talk, tap-to-toggle, recording timer, audio indicator, language switcher, cleanup/exact mode toggle, Paste Again.
-- [ ] Safe `InputConnection` handling (cursor, selection replacement, multiline, password fields, unavailable connection, app switch, destruction).
-- [ ] Compliant foreground-service microphone initiation with explicit user action & permission.
-- [ ] Keyboard setup screen & behavioral tests.
-- [ ] `docs/reports/PHASE_7_REPORT.md`.
+- [x] Android `InputMethodService` (`NotypeInputMethodService`) with `FOREGROUND_SERVICE_MICROPHONE`, `BIND_INPUT_METHOD`, hold-to-talk / tap-to-toggle, language cycling (`EN`/`HI`/`GU`/`Hinglish`), Exact/Clean mode toggle, Cancel, Paste Again, Backspace, and Keyboard Switcher.
+- [x] `KeyboardTriggerController` (incl. double-tap-to-latch) & `TriggerCleanupPreference` snapshot (ported from upstream MIT logic).
+- [x] Safe `InputConnection` handling (`SafeTranscriptInserter` + editor session check) & `EditorInputPolicy` (password/PIN/OTP & `IME_FLAG_NO_PERSONALIZED_LEARNING` guards).
+- [x] Compliant foreground-service microphone notification strictly while recording from visible IME; stops on `onFinishInputView`/`onDestroy`.
+- [x] `KeyboardSetupScreen` wired into Dashboard + 4 JVM unit test suites + CI IME manifest verification.
+- [x] Verify green GitHub Actions CI run (`51098631201` on `53fd101`, `3m 3s`).
+- [x] Produce [docs/reports/PHASE_7_REPORT.md](docs/reports/PHASE_7_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 8.
 
 ---
 
