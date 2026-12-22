@@ -125,17 +125,20 @@
 - [x] `KeyboardSetupScreen` wired into Dashboard + 4 JVM unit test suites + CI IME manifest verification.
 - [x] Verify green GitHub Actions CI run (`51098631201` on `53fd101`, `3m 3s`).
 - [x] Produce [docs/reports/PHASE_7_REPORT.md](docs/reports/PHASE_7_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 8.
+- [x] **Gate:** Phase 7 report committed (`1962b80`) and approved by user to proceed to Phase 8 and push for CI verification.
 
 ---
 
 ## Phase 8 — Text Processing and Vocabulary (`:core:text`, `:feature:vocabulary`)
 
-- [ ] Deterministic cleanup (punctuation, whitespace, optional filler removal, exact-wording mode, language-specific rules for English/Hindi/Gujarati).
-- [ ] Custom vocabulary (add/edit/remove, case sensitivity, language tag, pronunciation hints, project dictionaries, import/export).
-- [ ] Never invent unspoken vocabulary terms.
-- [ ] Comprehensive unit tests.
-- [ ] `docs/reports/PHASE_8_REPORT.md`.
+- [x] Deterministic cleanup (`DeterministicTextProcessor`): exact-wording verbatim mode, whitespace/punctuation normalization (incl. Devanagari danda `।`), conservative hesitation-only filler removal, EN/HI/GU/Hinglish script preservation.
+- [x] Safe custom vocabulary (`VocabularyMatcher` — never invents unspoken terms; `hi-en` matches `hi`/`en`/`hi-en`/`*`; Unicode boundaries; case-sensitivity toggle).
+- [x] `TranscriptOutputSanitizer` (ported from upstream MIT logic) & optional `LocalLlmPostProcessor` boundary for Phase 10.
+- [x] `VocabularyRepository` (in-memory until Phase 11 Room migration), zero-dependency bounded JSON `VocabularyCodec` (`256 KB` / `2,000` entries), and `VocabularyScreen` wired into Dashboard.
+- [x] JVM unit tests (`DeterministicTextProcessorTest`, `TranscriptOutputSanitizerTest`, `VocabularyCodecAndRepositoryTest`).
+- [x] Verify green GitHub Actions CI run (`51100731438` on `f4e5b13`, `3m 3s`).
+- [x] Produce [docs/reports/PHASE_8_REPORT.md](docs/reports/PHASE_8_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 9.
 
 ---
 
