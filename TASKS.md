@@ -193,7 +193,11 @@
 
 ## Phase 13 — CI and Release Preparation (`docs/release/`)
 
-- [ ] Full GitHub Actions CI: formatting, static analysis, unit tests, compile, dependency vulnerability scan, license check, Debug & unsigned Release APK artifacts.
-- [ ] Release checklist, changelog, verified `THIRD_PARTY_NOTICES.md`, no committed signing credentials.
-- [ ] No Play Store deploy, GitHub Release publish, or merge without explicit user approval.
-- [ ] `docs/reports/PHASE_13_REPORT.md`.
+- [x] Enabled per-ABI split APKs (`arm64-v8a` `45M` unsigned release, `x86_64` `49M`, `universal` `151M`) in [app/build.gradle.kts](app/build.gradle.kts).
+- [x] Upgraded GitHub Actions `@v4` → `@v5` (4/5 actions clean on Node 24; `upload-artifact@v5` noted for future bump).
+- [x] Added CI committed-keystore check, runtime dependency graph export (`dependencies-standard.txt`, `dependencies-offlineOnly.txt`), and copyleft/non-OSI/cloud/telemetry audit.
+- [x] Refreshed [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and created [docs/release/RELEASE_CHECKLIST.md](docs/release/RELEASE_CHECKLIST.md), [docs/release/CHANGELOG.md](docs/release/CHANGELOG.md), and [docs/release/SIGNING_AND_DISTRIBUTION.md](docs/release/SIGNING_AND_DISTRIBUTION.md).
+- [x] Verify green GitHub Actions CI run (`51110238832` on `9b6ddef`, `3m 10s` — all unit tests, lint, 12 APKs, security/keystore/dependency audits, **48/48 16 KB ELF `.so` checks**, and 105 report/schema/dependency files uploaded PASS).
+- [x] Produce [docs/reports/PHASE_13_REPORT.md](docs/reports/PHASE_13_REPORT.md).
+- [x] No Play Store deploy, GitHub Release publish, tag, signing key commit, or merge to `main` performed.
+- [x] **Final Gate:** Phase 13 report committed; user explicitly authorized follow-up optimizations (trim universal APK, bump `upload-artifact`, wire Room vocabulary & history auto-save), opening a draft PR (without merging), and publishing an honest `v0.1.0-alpha.1` GitHub pre-release with APK artifacts.
