@@ -42,6 +42,7 @@ fun DashboardScreen(
     env: AppEnvironmentInfo,
     onOpenDictation: () -> Unit,
     onOpenReadiness: () -> Unit,
+    onOpenKeyboardSetup: () -> Unit,
     onOpenTranscriptEdit: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
@@ -100,6 +101,13 @@ fun DashboardScreen(
             }
 
             OutlinedButton(
+                onClick = onOpenKeyboardSetup,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Keyboard Setup")
+            }
+
+            OutlinedButton(
                 onClick = onOpenTranscriptEdit,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -110,8 +118,7 @@ fun DashboardScreen(
 
             NotypeSectionCard(title = "Upcoming Modules") {
                 Text(
-                    text = "• System Keyboard (InputMethodService) — Phase 7\n" +
-                        "• Deterministic Cleanup & Vocabulary — Phase 8\n" +
+                    text = "• Deterministic Cleanup & Vocabulary — Phase 8\n" +
                         "• Model Manager (EN / HI / GU / Hinglish) — Phase 9\n" +
                         "• History, Search & Privacy Controls — Phase 11",
                     style = MaterialTheme.typography.bodyMedium,

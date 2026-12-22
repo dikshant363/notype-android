@@ -17,6 +17,7 @@ import so.notype.android.core.designsystem.NotypeTheme
 import so.notype.android.feature.dictation.AppEnvironmentInfo
 import so.notype.android.feature.dictation.DictationSessionController
 import so.notype.android.feature.dictation.ui.NotypeAppNavHost
+import so.notype.android.feature.keyboard.KeyboardSetupScreen
 
 class MainActivity : ComponentActivity() {
     private lateinit var controller: DictationSessionController
@@ -62,6 +63,20 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onCopyTranscript = ::copyTranscriptExplicitly,
+                    keyboardSetupContent = { hasMic, modelInstalled, onBack ->
+                        KeyboardSetupScreen(
+                            hasMicPermission = hasMic,
+                            modelInstalled = modelInstalled,
+                            onRequestMicPermission = {
+                                if (hasMicPermission()) {
+                                    controller.updatePermissionGranted(true)
+                                } else {
+                                    micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            },
+                            onBack = onBack,
+                        )
+                    },
                 )
             }
         }

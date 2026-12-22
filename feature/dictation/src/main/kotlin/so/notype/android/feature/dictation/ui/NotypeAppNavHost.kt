@@ -16,6 +16,8 @@ fun NotypeAppNavHost(
     env: AppEnvironmentInfo,
     onRequestMicPermission: () -> Unit,
     onCopyTranscript: (String) -> Unit,
+    keyboardSetupContent: @Composable (hasMicPermission: Boolean, modelInstalled: Boolean, onBack: () -> Unit) -> Unit =
+        { _, _, _ -> },
 ) {
     val navController = rememberNavController()
     val state by controller.uiState.collectAsStateWithLifecycle()
@@ -49,8 +51,16 @@ fun NotypeAppNavHost(
                 env = env,
                 onOpenDictation = { navController.navigate(DictationRoute.DICTATION.route) },
                 onOpenReadiness = { navController.navigate(DictationRoute.OFFLINE_READINESS.route) },
+                onOpenKeyboardSetup = { navController.navigate(DictationRoute.KEYBOARD_SETUP.route) },
                 onOpenTranscriptEdit = { navController.navigate(DictationRoute.TRANSCRIPT_EDIT.route) },
                 onOpenAbout = { navController.navigate(DictationRoute.ABOUT_LICENSES.route) },
+            )
+        }
+        composable(DictationRoute.KEYBOARD_SETUP.route) {
+            keyboardSetupContent(
+                state.hasMicrophonePermission,
+                state.modelInstalled,
+                { navController.popBackStack() },
             )
         }
         composable(DictationRoute.OFFLINE_READINESS.route) {

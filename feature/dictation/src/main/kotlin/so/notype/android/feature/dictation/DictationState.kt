@@ -10,6 +10,7 @@ enum class DictationRoute(val route: String) {
     DASHBOARD("dashboard"),
     DICTATION("dictation"),
     TRANSCRIPT_EDIT("transcript_edit"),
+    KEYBOARD_SETUP("keyboard_setup"),
     ABOUT_LICENSES("about_licenses"),
 }
 
