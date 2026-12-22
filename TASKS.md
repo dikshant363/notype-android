@@ -40,7 +40,7 @@
 - [x] `docs/research/DEVICE_COMPATIBILITY.md` — ARM64 / ARM32 / x86_64 ABI strategy, minSdk rationale, 16 KB page-size alignment, low/balanced/high memory profiles.
 - [x] `docs/research/PRIVACY_THREAT_MODEL.md` — offline boundaries, network isolation for model downloads, data-at-rest threats, IME security, clipboard/password-field rules.
 - [x] `docs/reports/PHASE_1_RESEARCH_REPORT.md`.
-- [ ] **Gate:** User review and approval to start Phase 2.
+- [x] **Gate:** Phase 1 committed locally (`bcb8fee`) and approved by user (with Hinglish included, `sherpa-onnx` primary, `offlineOnly` flavor, native Devanagari/Gujarati default).
 
 ---
 
@@ -48,13 +48,14 @@
 
 - **Prerequisites:** Phase 1 approved.
 - **Dependencies:** Phase 1.
-- **Acceptance Criteria:** Module graph, `SpeechRecognitionEngine` contract, data schemas, Hindi/Gujarati script policy, repository restructuring plan (preserving Swift source as reference without blind deletion), `AGENTS.md` (Android), `ARCHITECTURE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, and misleading macOS `README.md` correction approved.
+- **Acceptance Criteria:** Module graph, `SpeechRecognitionEngine` contract, data schemas, Hindi/Gujarati/Hinglish script policy, repository restructuring plan (preserving Swift source as reference without blind deletion), `AGENTS.md` (Android), `ARCHITECTURE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, and misleading macOS `README.md` correction approved.
 
-- [ ] Define final Gradle module layout (`:app`, `:core:*`, `:feature:*`).
-- [ ] Define `SpeechRecognitionEngine` API contract & offline model manifest schema.
-- [ ] Define Hindi / Gujarati script & transliteration policy (superseding upstream `2e694bf` restriction).
-- [ ] Produce `ARCHITECTURE.md`, `SECURITY.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, updated Android `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, and archived macOS reference docs.
-- [ ] `docs/reports/PHASE_2_ARCHITECTURE_REPORT.md`.
+- [x] Define final Gradle module layout (`:app`, `:core:*`, `:feature:*`) and `standard` / `offlineOnly` flavors in [ARCHITECTURE.md](ARCHITECTURE.md).
+- [x] Define `SpeechRecognitionEngine` API contract, Silero VAD bundling decision, & offline model manifest schema.
+- [x] Define English / Hindi / Gujarati / **Hinglish (`hi-en`)** script & transliteration policy (superseding upstream `2e694bf` restriction).
+- [x] Archive original macOS `README.md`, `AGENTS.md`, `CONTRIBUTING.md` into `docs/reference/`.
+- [x] Produce [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), updated Android [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and honest [README.md](README.md).
+- [x] Produce [docs/reports/PHASE_2_ARCHITECTURE_REPORT.md](docs/reports/PHASE_2_ARCHITECTURE_REPORT.md).
 - [ ] **Gate:** User review and approval to start Phase 3.
 
 ---
