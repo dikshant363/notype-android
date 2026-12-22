@@ -33,7 +33,7 @@ The original upstream macOS file [ThirdPartyNotices.md](ThirdPartyNotices.md) is
 
 ---
 
-## 2. Added Android Build Dependencies (Phase 3)
+## 2. Added Android Build Dependencies (Phases 3–13)
 
 | Dependency | Version | License | Role |
 |---|---|---|---|
@@ -47,19 +47,18 @@ The original upstream macOS file [ThirdPartyNotices.md](ThirdPartyNotices.md) is
 | AndroidX DataStore Preferences | `1.3.0` | Apache License 2.0 | Local app preferences (Phase 11) |
 | Google KSP | `2.2.20-2.0.4` | Apache License 2.0 | Compile-time Room codegen (Phase 11) |
 
-## 3. Planned Android Dependencies & Models (NOT YET BUNDLED / ADDED)
+## 3. Optional / External Components (NOT Bundled in APK)
 
-The entries below are planned for Phases 3–10. Exact versions, transitive dependency licenses (e.g., AndroidX, Compose, Room, DataStore, Coroutines, ONNX Runtime, Kotlin stdlib), and pinned model checksums will be verified and appended **as each dependency is actually added**.
+The entries below are **not** bundled inside the APK. Exact versions, licenses, and pinned SHA-256 hashes must be verified before adding or distributing any pack.
 
-| Component | Upstream | License | Planned Role |
+| Component | Upstream | License | Status |
 |---|---|---|---|
-| `sherpa-onnx` | `https://github.com/k2-fsa/sherpa-onnx` | Apache-2.0 (+ ONNX Runtime MIT notice) | Primary offline ASR/VAD runtime (Phase 5) |
-| Silero VAD (ONNX) | `https://github.com/snakers4/silero-vad` | MIT | Bundled quantized VAD (Phase 5) |
-| `whisper.cpp` | `https://github.com/ggml-org/whisper.cpp` | MIT | Secondary / benchmark ASR path (optional) |
-| `llama.cpp` | `https://github.com/ggml-org/llama.cpp` | MIT | Optional local LLM post-processing (Phase 10) |
-| AI4Bharat IndicConformer (`hi`, `gu`) | AI4Bharat (IIT Madras) / verified ONNX export | MIT *(verify per exact HF repo/revision)* | Separate downloadable model packs (Phase 9) |
-| DataoceanAI Dolphin (`multi`) | `DataoceanAI/Dolphin` via `sherpa-onnx` | Apache-2.0 *(verify archive `LICENSE`)* | Separate downloadable model pack (Phase 9) |
-| OpenAI Whisper (`tiny`/`base`/`small`/`medium`) | OpenAI / `sherpa-onnx` / `whisper.cpp` | MIT | Separate downloadable multilingual/Hinglish packs (Phase 9) |
+| `whisper.cpp` | `https://github.com/ggml-org/whisper.cpp` | MIT | Optional benchmark path (not bundled) |
+| `llama.cpp` | `https://github.com/ggml-org/llama.cpp` | MIT | Deferred Phase 10 optional local LLM (not bundled) |
+| AI4Bharat IndicConformer (`hi`, `gu`) | AI4Bharat (IIT Madras) / verified ONNX export | MIT *(verify per exact HF repo/revision)* | Catalogue entry only (`CHECKSUM_PENDING`) |
+| DataoceanAI Dolphin (`multi`) | `DataoceanAI/Dolphin` via `sherpa-onnx` | Apache-2.0 *(verify archive `LICENSE`)* | Catalogue entry only (`CHECKSUM_PENDING`) |
+| OpenAI Whisper (`small`) | OpenAI / `sherpa-onnx` | MIT | Catalogue entry only (`CHECKSUM_PENDING`) |
+| Silero VAD (ONNX) | `https://github.com/snakers4/silero-vad` | MIT | Adapter implemented (`SileroVadAdapter`); model pack not bundled |
 
 ---
 
