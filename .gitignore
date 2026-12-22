@@ -35,7 +35,7 @@ keystore.properties
 signing.properties
 
 # Offline model caches & real recordings/transcripts (NEVER commit)
-models/
+/models/
 *.onnx
 *.bin
 *.gguf
