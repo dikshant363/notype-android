@@ -86,17 +86,21 @@
 - [x] Deterministic `stop()`/`release()` cleanup & JVM unit tests with synthetic PCM fixtures.
 - [x] Verify green GitHub Actions CI run (`51093388894` on `f5364a9`, `4m 45s` — `:core:audio:testDebugUnitTest`, lint, 4 APKs, and security audits PASS).
 - [x] Produce [docs/reports/PHASE_4_REPORT.md](docs/reports/PHASE_4_REPORT.md).
-- [ ] **Gate:** User review and approval to start Phase 5.
+- [x] **Gate:** Phase 4 report committed (`db672fb`) and approved by user to proceed to Phase 5 and push for CI verification.
 
 ---
 
 ## Phase 5 — Offline Speech Engine (`:core:asr`)
 
-- [ ] `SpeechRecognitionEngine` interface & capability metadata.
-- [ ] Primary selected offline engine adapter + benchmark path for alternative engine.
-- [ ] Streaming & non-streaming transcription, cancellation, error mapping, hallucination filtering.
-- [ ] Adapter tests with synthetic fixtures & invalid/corrupt model tests.
-- [ ] `docs/reports/PHASE_5_REPORT.md`.
+- [x] `SpeechRecognitionEngine` interface, `ModelKind`, `EngineCapabilities`, `StreamingSession`, and zero-network `AsrError` taxonomy.
+- [x] `SherpaOnnxSpeechEngine` adapter against verified `sherpa-onnx` `v2.0.4` (`Apache-2.0`, SHA-256 verified in CI, kept out of Git). Supports Whisper ONNX (incl. Hinglish auto-detect), AI4Bharat IndicConformer/NeMo CTC, and DataoceanAI Dolphin CTC.
+- [x] `SileroVadAdapter` wrapper implementing `:core:audio`'s `VoiceActivityDetector` interface.
+- [x] `ModelFileVerifier` (SHA-256 + path-traversal checks), `HallucinationFilter`, and `StreamingWithLocalFallback` (cancellation never falls back).
+- [x] Synthetic JVM unit tests (`HallucinationFilterTest`, `StreamingWithLocalFallbackTest`, `ModelFileVerifierTest`).
+- [x] Automated **16 KB ELF page-size alignment check** in CI — **20/20 64-bit `.so` files PASS (`p_align=16384`)**.
+- [x] Verify green GitHub Actions CI run (`51095477874` on `2d94b04`, `3m 39s`).
+- [x] Produce [docs/reports/PHASE_5_REPORT.md](docs/reports/PHASE_5_REPORT.md).
+- [ ] **Gate:** User review and approval to start Phase 6.
 
 ---
 
